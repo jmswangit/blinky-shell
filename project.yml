@@ -65,6 +65,9 @@ targets:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: Blinky connects to your self-hosted apps on the local network.
+        NSPhotoLibraryUsageDescription: Homepage lets you choose photos and videos to upload to your apps.
+        NSPhotoLibraryAddUsageDescription: Homepage saves images and videos from your apps to your Photos library.
+        NSCameraUsageDescription: Homepage lets you take a photo to upload to your apps.
         NSBonjourServices:
           - _http._tcp
           - _https._tcp

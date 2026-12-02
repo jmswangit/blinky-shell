@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import UIKit
+import PhotosUI
 import UniformTypeIdentifiers
 
 struct WebView: UIViewRepresentable {
@@ -83,7 +84,7 @@ struct WebView: UIViewRepresentable {
 }
 
 extension WebView {
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, UIDocumentPickerDelegate, UIGestureRecognizerDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIGestureRecognizerDelegate, WKScriptMessageHandler {
         private let model: WebViewModel
         private weak var webView: WKWebView?
         private var observations: [NSKeyValueObservation] = []
@@ -488,26 +489,149 @@ extension WebView {
 
         // MARK: - File upload
 
-        @available(iOS 18.4, *)
         func webView(_ webView: WKWebView,
                      runOpenPanelWith parameters: WKOpenPanelParameters,
                      initiatedByFrame frame: WKFrameInfo,
                      completionHandler: @escaping ([URL]?) -> Void) {
+            // Finish any request that was never answered so WebKit isn't left waiting.
+            finishFileRequest(nil)
             filePickerCompletion = completionHandler
+            let allowsMultiple = parameters.allowsMultipleSelection
+
+            let sheet = UIAlertController(title: "Upload", message: nil, preferredStyle: .actionSheet)
+            sheet.addAction(UIAlertAction(title: "Photo Library", style: .default) { [weak self] _ in
+                self?.presentPhotoPicker(allowsMultiple: allowsMultiple)
+            })
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                sheet.addAction(UIAlertAction(title: "Take Photo", style: .default) { [weak self] _ in
+                    self?.presentCamera()
+                })
+            }
+            sheet.addAction(UIAlertAction(title: "Files", style: .default) { [weak self] _ in
+                self?.presentDocumentPicker(allowsMultiple: allowsMultiple)
+            })
+            sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+                self?.finishFileRequest(nil)
+            })
+            if let presenter = topViewController(), let popover = sheet.popoverPresentationController {
+                popover.sourceView = presenter.view
+                popover.sourceRect = CGRect(x: presenter.view.bounds.midX,
+                                            y: presenter.view.bounds.maxY - 40,
+                                            width: 1, height: 1)
+                popover.permittedArrowDirections = []
+            }
+            present(sheet)
+        }
+
+        private func finishFileRequest(_ urls: [URL]?) {
+            let completion = filePickerCompletion
+            filePickerCompletion = nil
+            completion?(urls)
+        }
+
+        private func presentDocumentPicker(allowsMultiple: Bool) {
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
             picker.delegate = self
-            picker.allowsMultipleSelection = parameters.allowsMultipleSelection
+            picker.allowsMultipleSelection = allowsMultiple
             present(picker)
         }
 
+        private func presentPhotoPicker(allowsMultiple: Bool) {
+            var config = PHPickerConfiguration(photoLibrary: .shared())
+            config.filter = .any(of: [.images, .videos])
+            config.selectionLimit = allowsMultiple ? 0 : 1
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = self
+            present(picker)
+        }
+
+        private func presentCamera() {
+            let camera = UIImagePickerController()
+            camera.sourceType = .camera
+            camera.mediaTypes = [UTType.image.identifier]
+            camera.delegate = self
+            present(camera)
+        }
+
         func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-            filePickerCompletion?(urls)
-            filePickerCompletion = nil
+            finishFileRequest(urls)
         }
 
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-            filePickerCompletion?(nil)
-            filePickerCompletion = nil
+            finishFileRequest(nil)
+        }
+
+        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+            picker.dismiss(animated: true)
+            guard !results.isEmpty else {
+                finishFileRequest(nil)
+                return
+            }
+
+            // Photo library files are only valid inside the loader callback, so copy each one out.
+            let lock = NSLock()
+            var collected: [URL] = []
+            let group = DispatchGroup()
+            for result in results {
+                let provider = result.itemProvider
+                let type = provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier)
+                    ? UTType.movie.identifier
+                    : UTType.image.identifier
+                group.enter()
+                provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
+                    defer { group.leave() }
+                    guard let url, let copy = Coordinator.copyToTemporaryDirectory(url) else { return }
+                    lock.lock()
+                    collected.append(copy)
+                    lock.unlock()
+                }
+            }
+            group.notify(queue: .main) { [weak self] in
+                lock.lock()
+                let urls = collected
+                lock.unlock()
+                self?.finishFileRequest(urls.isEmpty ? nil : urls)
+            }
+        }
+
+        func imagePickerController(_ picker: UIImagePickerController,
+                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            picker.dismiss(animated: true)
+            guard let image = info[.originalImage] as? UIImage,
+                  let data = image.jpegData(compressionQuality: 0.92) else {
+                finishFileRequest(nil)
+                return
+            }
+            let dir = Coordinator.makeTemporaryDirectory()
+            let url = dir.appendingPathComponent("photo-\(Int(Date().timeIntervalSince1970)).jpg")
+            do {
+                try data.write(to: url)
+                finishFileRequest([url])
+            } catch {
+                finishFileRequest(nil)
+            }
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            picker.dismiss(animated: true)
+            finishFileRequest(nil)
+        }
+
+        private static func makeTemporaryDirectory() -> URL {
+            let dir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("uploads-\(UUID().uuidString)", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            return dir
+        }
+
+        private static func copyToTemporaryDirectory(_ source: URL) -> URL? {
+            let dest = makeTemporaryDirectory().appendingPathComponent(source.lastPathComponent)
+            do {
+                try FileManager.default.copyItem(at: source, to: dest)
+                return dest
+            } catch {
+                return nil
+            }
         }
 
         // MARK: - Downloads

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.0.12",
+          "date": "2026-12-02",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.0.12/BlinkyShell-unsigned.ipa",
+          "size": 1682390,
+          "minOSVersion": "17.0",
+          "sha256": "275d072bfe111049e573b32ce0e349224e49fd43de711a411c1cf356babd39ed",
+          "localizedDescription": "Homepage 1.0.11: tapping the collapsed ... menu expands the toolbar again; dragging moves it and remembers the position."
+        },
+        {
           "version": "1.0.11",
           "date": "2026-11-09",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.0.11/BlinkyShell-unsigned.ipa",

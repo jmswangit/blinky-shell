@@ -49,6 +49,32 @@
           "NSLocalNetworkUsageDescription": "Homepage connects to your self-hosted apps on the local network."
         }
       }
+    },
+    {
+      "name": "Feather Duo",
+      "bundleIdentifier": "thewonderofyou.Feather",
+      "developerName": "Feather contributors (Duo fork: Jacob Swan)",
+      "subtitle": "Sideloader with iPhone Duo layout options",
+      "localizedDescription": "Feather 2.9.0 with iPhone Duo support. Adds an iPhone Duo Layout app feature and an experimental Duo SDK Spoof option. Based on the upstream Feather project (GPL-3.0).",
+      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/icon.png",
+      "tintColor": "#06B6D4",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "2.9.0",
+          "date": "2026-12-03",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/feather-duo-2.9.0/Feather-Duo.ipa",
+          "size": 16117755,
+          "minOSVersion": "16.0",
+          "sha256": "76e7d890e7bf6f3fdcf7e4e5e51b425b24f02a60e9c26602cf0a9e245a60ad95",
+          "localizedDescription": "Feather 2.9.0 Duo fork: iPhone Duo Layout toggle and experimental Duo SDK Spoof."
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
     }
   ],
   "news": []

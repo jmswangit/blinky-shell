@@ -75,6 +75,30 @@
         "entitlements": [],
         "privacy": {}
       }
+    },
+    {
+      "name": "Letterboxd (unofficial)",
+      "bundleIdentifier": "com.kobosh.letterboxd",
+      "developerName": "koboshchan (unofficial native client)",
+      "subtitle": "Unofficial native Letterboxd client",
+      "localizedDescription": "Unofficial native SwiftUI client for Letterboxd. Not affiliated with Letterboxd. Sign-in verified in the Simulator only.",
+      "tintColor": "#00E054",
+      "category": "social",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": []
+      },
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-04",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/letterboxd-1.0.0-build1/Letterboxd.ipa",
+          "size": 8203460,
+          "sha256": "82534621c77a2075b8a228d1b0b7e66597558312b51964c605877eb90316c310",
+          "minOSVersion": "18.0"
+        }
+      ]
     }
   ],
   "news": []

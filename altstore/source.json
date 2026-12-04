@@ -86,7 +86,7 @@
       "category": "social",
       "appPermissions": {
         "entitlements": [],
-        "privacy": []
+        "privacy": {}
       },
       "screenshots": [],
       "versions": [

@@ -380,6 +380,70 @@ struct ABSSplitView: View {
     }
 }
 
+/// Dense: the Plex Dense layout for Audiobookshelf. Square covers only.
+struct ABSDenseView: View {
+    let entry: FeedEntry
+
+    var body: some View {
+        let audio = entry.feed?.audiobooks
+        let book = audio?.reading?.first
+        let recent = Array((audio?.recent ?? []).prefix(5))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if let icon = bundledImage("header-icon", "png") {
+                    Image(uiImage: icon).resizable().scaledToFit().frame(width: 20, height: 20)
+                }
+                Text("Audiobooks")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(VPal.abs)
+                Spacer()
+                VRefresh()
+            }
+            if let book {
+                HStack(spacing: 10) {
+                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5)
+                        .frame(width: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(book.title)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        VBar(value: book.progress, tint: VPal.abs)
+                        Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(VPal.abs)
+                            .lineLimit(1)
+                    }
+                }
+            } else {
+                VEmpty(text: "Nothing being read")
+            }
+            Rectangle().fill(VPal.track).frame(height: 1)
+            VLabel(text: "Recent", color: VPal.abs)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
+                    HStack(spacing: 8) {
+                        SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 4)
+                            .frame(width: 22)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(item.title)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text("\(vName(item.user)) · \(Int(item.progress * 100))% · \(Format.timeAgo(item.updatedAt))")
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundStyle(VPal.sub)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            VFoot(date: entry.date)
+        }
+    }
+}
+
 // MARK: - Plex variants
 
 /// Poster hero: a larger now-playing poster, with three recent items.
@@ -428,26 +492,80 @@ struct PlexPosterHeroView: View {
     }
 }
 
-/// Dense: the most listings. A compact now-playing row and five recent items.
+/// One line in the recent list. Several episodes of the same show become one entry.
+struct PlexGroup: Identifiable {
+    let id: String
+    let title: String
+    let detail: String
+    let poster: String?
+}
+
+func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
+    var order: [String] = []
+    var counts: [String: Int] = [:]
+    var first: [String: PlexItem] = [:]
+    var shows: [String: String] = [:]
+    var latest: [String: String] = [:]
+    for item in items {
+        let sub = item.subtitle ?? ""
+        var show = item.title
+        var episode: String? = nil
+        if let r = sub.range(of: " - S", options: .backwards) {
+            show = String(sub[..<r.lowerBound])
+            episode = String(sub[r.lowerBound...]).replacingOccurrences(of: " - ", with: "")
+        }
+        let user = vName(item.user ?? "")
+        let key = (episode == nil ? "single|" + item.title : "show|" + show) + "|" + user
+        if counts[key] == nil {
+            order.append(key)
+            first[key] = item
+            shows[key] = show
+            latest[key] = episode ?? sub
+        }
+        counts[key, default: 0] += 1
+    }
+    return order.map { key in
+        let item = first[key]!
+        let count = counts[key] ?? 1
+        let user = vName(item.user ?? "")
+        if count == 1 {
+            let detail = [user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            return PlexGroup(id: key, title: item.title, detail: detail, poster: item.posterPath)
+        }
+        let detail = "\(user) · \(count) episodes · latest \(latest[key] ?? "")"
+        return PlexGroup(id: key, title: shows[key] ?? item.title, detail: detail, poster: item.posterPath)
+    }
+}
+
+/// Dense: the most listings. Compact header, small now-playing row, and grouped recent items.
 struct PlexDenseView: View {
     let entry: FeedEntry
 
     var body: some View {
         let plex = entry.feed?.plex
         let now = plex?.nowPlaying?.first
-        let recent = Array((plex?.recent ?? []).prefix(5))
-        VStack(alignment: .leading, spacing: 10) {
-            VHeader(title: "Plex", color: VPal.plex, icon: bundledImage("plex-logo", "webp"))
+        let groups = Array(groupRecentPlex(plex?.recent ?? []).prefix(5))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if let logo = bundledImage("plex-logo", "webp") {
+                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 20, height: 20)
+                }
+                Text("Plex")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(VPal.plex)
+                Spacer()
+                VRefresh()
+            }
             if let now {
-                HStack(spacing: 12) {
-                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 36, height: 54, radius: 6)
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 10) {
+                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 30, height: 45, radius: 5)
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(now.title)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                         Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(VPal.plex)
                             .lineLimit(1)
                     }
@@ -457,9 +575,21 @@ struct PlexDenseView: View {
             }
             Rectangle().fill(VPal.track).frame(height: 1)
             VLabel(text: "Recently watched", color: VPal.plexRecent)
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    PlexRecentLine(item: item, image: remoteImage(item.posterPath, in: entry.images), width: 22, height: 33)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(groups) { group in
+                    HStack(spacing: 8) {
+                        VArt(image: remoteImage(group.poster, in: entry.images), width: 20, height: 30, radius: 4)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(group.title)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text(group.detail)
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundStyle(VPal.sub)
+                                .lineLimit(1)
+                        }
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -597,10 +727,10 @@ struct ABSGridWidget: Widget {
     }
 }
 
-struct ABSMinimalWidget: Widget {
-    let kind = "ABSMinimalWidget"
+struct ABSDenseWidget: Widget {
+    let kind = "ABSDenseWidget"
     var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Minimal") { ABSMinimalView(entry: $0) }
+        absVariant(kind: kind, name: "Audiobookshelf · Dense") { ABSDenseView(entry: $0) }
     }
 }
 
@@ -632,9 +762,3 @@ struct PlexGridWidget: Widget {
     }
 }
 
-struct PlexTextWidget: Widget {
-    let kind = "PlexTextWidget"
-    var body: some WidgetConfiguration {
-        plexVariant(kind: kind, name: "Plex · Text") { PlexTextView(entry: $0) }
-    }
-}

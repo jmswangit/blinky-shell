@@ -8,12 +8,11 @@ struct HomepageWidgets: WidgetBundle {
         PlexWidget()
         ABSHeroWidget()
         ABSGridWidget()
-        ABSMinimalWidget()
+        ABSDenseWidget()
         ABSSplitWidget()
         PlexPosterHeroWidget()
         PlexDenseWidget()
         PlexGridWidget()
-        PlexTextWidget()
     }
 }
 

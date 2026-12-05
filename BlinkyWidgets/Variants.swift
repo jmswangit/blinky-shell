@@ -594,7 +594,7 @@ struct PlexDenseView: View {
             }
             if let now {
                 HStack(spacing: 10) {
-                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 30, height: 45, radius: 5)
+                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(now.title)
                             .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -611,10 +611,10 @@ struct PlexDenseView: View {
             }
             Rectangle().fill(VPal.track).frame(height: 1)
             VLabel(text: "Recently watched", color: VPal.plexRecent)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 ForEach(groups) { group in
                     HStack(spacing: 8) {
-                        VArt(image: remoteImage(group.poster, in: entry.images), width: 20, height: 30, radius: 4)
+                        VArt(image: remoteImage(group.poster, in: entry.images), width: 24, height: 36, radius: 5)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(group.title)
                                 .font(.system(size: 11, weight: .semibold))

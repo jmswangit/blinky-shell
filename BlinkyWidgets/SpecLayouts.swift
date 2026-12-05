@@ -245,7 +245,7 @@ func specMosaic(_ paths: [String?], width: CGFloat, images: [String: Data]) -> s
     .frame(height: SpecFrame.height, alignment: .top)
 }
 
-// MARK: - ABS (v12)
+// MARK: - ABS (active rows on hold; v12 recents and nothing-playing mosaic)
 
 struct SpecABSView: View {
     let entry: FeedEntry
@@ -269,8 +269,10 @@ struct SpecABSView: View {
                         if reading.isEmpty {
                             specMosaic(recents.map { $0.coverPath }, width: 96, images: entry.images)
                                 .frame(maxWidth: .infinity)
+                        } else if reading.count == 1 {
+                            heroCard(reading[0])
                         } else {
-                            activeFrame
+                            activeList
                         }
                         recentRow
                     }
@@ -281,39 +283,86 @@ struct SpecABSView: View {
         }
     }
 
-    /// 1–4 active fill slots in order. 5+ show 3 people and "+N more" in slot 4.
-    private var activeFrame: some View {
-        let people = reading.count > 4 ? 3 : reading.count
-        let more = reading.count - people
-        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
-            HStack(spacing: SpecFrame.gap) {
-                activeSlot(0, people, more)
-                activeSlot(1, people, more)
+    // One active listener: hero card, 136 pt cover. Approved spec; held until v13.
+    private func heroCard(_ book: ReadingItem) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 136, height: 136, radius: 14)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(book.title)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                Text(vName(book.user))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                VBar(value: book.progress, tint: VPal.abs)
+                HStack(spacing: 4) {
+                    Text("\(SpecText.percent(book.progress)) ·")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(VPal.sub)
+                    if let ago = specAgoMs(book.lastUpdate) {
+                        Text(ago)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(VPal.abs)
+                            .widgetAccentable()
+                    }
+                }
+                .lineLimit(1)
             }
-            HStack(spacing: SpecFrame.gap) {
-                activeSlot(2, people, more)
-                activeSlot(3, people, more)
-            }
+            .frame(width: 192, height: 136)
         }
-        .frame(height: SpecFrame.height, alignment: .top)
+        .frame(height: 136)
     }
 
-    @ViewBuilder private func activeSlot(_ i: Int, _ people: Int, _ more: Int) -> some View {
-        if i < people {
-            absSlot(reading[i])
-        } else if i == 3 && more > 0 {
-            SpecMoreSlot(count: more)
+    // Two or more active listeners: compact rows. Four or more: two rows and a "+N more" line.
+    @ViewBuilder private var activeList: some View {
+        if reading.count <= 3 {
+            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
+                ForEach(Array(reading.enumerated()), id: \.offset) { _, book in
+                    compactRow(book)
+                }
+            }
         } else {
-            SpecEmptySlot()
+            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
+                compactRow(reading[0])
+                compactRow(reading[1])
+                Text("+\(reading.count - 2) more listening")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(VPal.abs)
+                    .widgetAccentable()
+                    .frame(height: SpecMetrics.moreHeight, alignment: .leading)
+            }
         }
     }
 
-    private func absSlot(_ book: ReadingItem) -> some View {
-        SpecSlot(image: remoteImage(book.coverPath, in: entry.images),
-                 artWidth: 96,
-                 title: book.title,
-                 context: book.author ?? "",
-                 meta: "\(vName(book.user)) · \(SpecText.percent(book.progress))")
+    private func compactRow(_ book: ReadingItem) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 60, height: 60, radius: 10)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(book.title)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    if let ago = specAgoMs(book.lastUpdate) {
+                        Text(ago)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(VPal.abs)
+                            .widgetAccentable()
+                    }
+                }
+                Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+                VBar(value: book.progress, tint: VPal.abs)
+                    .padding(.top, 2)
+            }
+        }
+        .frame(height: 68)
     }
 
     /// Four recents, 80 pt tiles: 64×64 cover, "user · pct%". 78 pt tall.

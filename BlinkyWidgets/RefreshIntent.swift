@@ -11,3 +11,17 @@ struct RefreshWidgetsIntent: AppIntent {
         return .result()
     }
 }
+
+struct RefreshButton: View {
+    let s: CGFloat
+
+    var body: some View {
+        Button(intent: RefreshWidgetsIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 30 * s, weight: .semibold))
+                .foregroundColor(.white.opacity(0.8))
+                .frame(width: 60 * s, height: 60 * s)
+        }
+        .buttonStyle(.plain)
+    }
+}

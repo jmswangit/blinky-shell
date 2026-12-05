@@ -7,12 +7,8 @@ struct HomepageWidgets: WidgetBundle {
         AudiobookshelfWidget()
         PlexWidget()
         ABSHeroWidget()
-        ABSGridWidget()
         ABSDenseWidget()
-        ABSSplitWidget()
-        PlexPosterHeroWidget()
         PlexDenseWidget()
-        PlexGridWidget()
     }
 }
 

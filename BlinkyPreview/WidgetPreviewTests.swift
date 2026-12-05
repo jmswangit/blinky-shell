@@ -32,14 +32,10 @@ final class WidgetPreviewTests: XCTestCase {
 
         try render("audiobookshelf", AudiobookshelfView(entry: entry), background: Color(hex: "1a1a2e"))
         try render("plex", PlexView(entry: entry), background: Color(hex: "1a1a1a"))
-        try render("abs-hero", ABSHeroView(entry: entry).padding(16), background: absBG)
-        try render("abs-grid", ABSGridView(entry: entry).padding(16), background: absBG)
-        try render("abs-dense", ABSDenseView(entry: entry).padding(16), background: absBG)
-        try render("abs-split", ABSSplitView(entry: entry).padding(16), background: absBG)
-        try render("plex-poster-hero", PlexPosterHeroView(entry: entry).padding(16), background: plexBG)
-        try render("plex-dense", PlexDenseView(entry: entry).padding(16), background: plexBG)
-        try render("plex-grid", PlexGridView(entry: entry).padding(16), background: plexBG)
-    }
+        try render("abs-hero", ABSHeroView(entry: entry).padding(WidgetInsets.content), background: absBG)
+        try render("abs-dense", ABSDenseView(entry: entry).padding(WidgetInsets.content), background: absBG)
+        try render("plex-dense", PlexDenseView(entry: entry).padding(WidgetInsets.content), background: plexBG)
+            }
 
     private func render<V: View, S: ShapeStyle>(_ name: String, _ view: V, background: S) throws {
         let framed = view

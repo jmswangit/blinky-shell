@@ -5,6 +5,12 @@ import WidgetKit
 // Layout variants for testing side by side. Each one is its own widget in the
 // gallery. ABS artwork is always square; Plex posters keep their portrait shape.
 
+/// Margins for the shipped layouts. Used by the widgets and by the CI preview,
+/// so a preview is pixel-for-pixel the layout that ships.
+enum WidgetInsets {
+    static let content = EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8)
+}
+
 enum VPal {
     static let abs = Color(hex: "8f9bff")
     static let plex = Color(hex: "e5a00d")
@@ -209,29 +215,6 @@ struct ABSRecentLine: View {
     }
 }
 
-struct PlexRecentLine: View {
-    let item: PlexItem
-    let image: UIImage?
-    let width: CGFloat
-    let height: CGFloat
-
-    var body: some View {
-        HStack(spacing: 10) {
-            VArt(image: image, width: width, height: height, radius: 5)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text([item.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-            }
-        }
-    }
-}
-
 // MARK: - Audiobookshelf variants
 
 /// Hero: a large square cover for the current book, with a short recent list.
@@ -268,147 +251,6 @@ struct ABSHeroView: View {
             VLabel(text: "Recent", color: VPal.abs)
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    ABSRecentLine(item: item, image: remoteImage(item.coverPath, in: entry.images))
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
-
-/// Grid: a compact progress line, then a 3-column wall of square covers.
-struct ABSGridView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let audio = entry.feed?.audiobooks
-        let book = audio?.reading?.first
-        let recent = Array((audio?.recent ?? []).prefix(6))
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
-            if let book {
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack {
-                        Text(book.title)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Spacer()
-                        Text("\(Int(book.progress * 100))%")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(VPal.abs)
-                    }
-                    VBar(value: book.progress, tint: VPal.abs)
-                    Text("\(vName(book.user)) · \(Format.duration(book.remainingSeconds ?? 0)) left")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                }
-            } else {
-                VEmpty(text: "Nothing being read")
-            }
-            VLabel(text: "Recent", color: VPal.abs)
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 8)
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
-
-/// Minimal: text only, for the least visual noise.
-struct ABSMinimalView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let audio = entry.feed?.audiobooks
-        let book = audio?.reading?.first
-        let recent = Array((audio?.recent ?? []).prefix(4))
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
-            if let book {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(book.title)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                    Text("by \(book.author ?? "Unknown")")
-                        .font(.system(size: 12))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    VBar(value: book.progress, tint: VPal.abs)
-                        .padding(.vertical, 2)
-                    Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(VPal.abs)
-                        .lineLimit(1)
-                }
-            } else {
-                VEmpty(text: "Nothing being read")
-            }
-            Rectangle().fill(VPal.track).frame(height: 1)
-            VLabel(text: "Recent", color: VPal.abs)
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.title)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Text("\(vName(item.user)) · \(Format.timeAgo(item.updatedAt))")
-                            .font(.system(size: 11))
-                            .foregroundStyle(VPal.sub)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
-
-/// Split: current book beside a total of recent listening time, then recent rows.
-struct ABSSplitView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let audio = entry.feed?.audiobooks
-        let book = audio?.reading?.first
-        let recent = audio?.recent ?? []
-        let total = recent.reduce(0.0) { $0 + ($1.listened ?? 0) }
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
-            HStack(alignment: .top, spacing: 14) {
-                SquareArt(image: remoteImage(book?.coverPath, in: entry.images), radius: 12, size: 118)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(book?.title ?? "Nothing being read")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(3)
-                    Text(book?.author ?? "")
-                        .font(.system(size: 12))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Text(Format.duration(total))
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .foregroundStyle(VPal.abs)
-                    Text("listened recently")
-                        .font(.system(size: 11))
-                        .foregroundStyle(VPal.faint)
-                }
-            }
-            .frame(height: 118)
-            Rectangle().fill(VPal.track).frame(height: 1)
-            VLabel(text: "Recent", color: VPal.abs)
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(recent.prefix(3).enumerated()), id: \.offset) { _, item in
                     ABSRecentLine(item: item, image: remoteImage(item.coverPath, in: entry.images))
                 }
             }
@@ -497,52 +339,6 @@ struct ABSDenseView: View {
 }
 
 // MARK: - Plex variants
-
-/// Poster hero: a larger now-playing poster, with three recent items.
-struct PlexPosterHeroView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let plex = entry.feed?.plex
-        let now = plex?.nowPlaying?.first
-        let recent = Array((plex?.recent ?? []).prefix(3))
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Plex", color: VPal.plex, icon: bundledImage("plex-logo", "webp"))
-            if let now {
-                HStack(alignment: .top, spacing: 14) {
-                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 78, height: 117, radius: 8)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(now.title)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(2)
-                        Text(now.subtitle ?? "")
-                            .font(.system(size: 12))
-                            .foregroundStyle(VPal.sub)
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(VPal.plex)
-                            .lineLimit(1)
-                    }
-                }
-                .frame(height: 117)
-            } else {
-                VEmpty(text: "Nothing playing")
-            }
-            Rectangle().fill(VPal.track).frame(height: 1)
-            VLabel(text: "Recently watched", color: VPal.plexRecent)
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    PlexRecentLine(item: item, image: remoteImage(item.posterPath, in: entry.images), width: 24, height: 36)
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
 
 /// One line in the recent list. Several episodes of the same show become one entry.
 struct PlexGroup: Identifiable {
@@ -706,120 +502,7 @@ struct PlexDenseView: View {
     }
 }
 
-/// Poster grid: now playing plus a 3-column wall of recent posters.
-struct PlexGridView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let plex = entry.feed?.plex
-        let now = plex?.nowPlaying?.first
-        let recent = Array((plex?.recent ?? []).prefix(6))
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Plex", color: VPal.plex, icon: bundledImage("plex-logo", "webp"))
-            if let now {
-                HStack(spacing: 12) {
-                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(now.title)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(VPal.plex)
-                            .lineLimit(1)
-                    }
-                }
-            } else {
-                VEmpty(text: "Nothing playing")
-            }
-            VLabel(text: "Recently watched", color: VPal.plexRecent)
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    VArt(image: remoteImage(item.posterPath, in: entry.images), width: 54, height: 81, radius: 6)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
-
-/// Text: no artwork, five recent lines, so more fits.
-struct PlexTextView: View {
-    let entry: FeedEntry
-
-    var body: some View {
-        let plex = entry.feed?.plex
-        let now = plex?.nowPlaying?.first
-        let recent = Array((plex?.recent ?? []).prefix(5))
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Plex", color: VPal.plex, icon: bundledImage("plex-logo", "webp"))
-            if let now {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(now.title)
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                    Text(now.subtitle ?? "")
-                        .font(.system(size: 12))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(VPal.plex)
-                        .lineLimit(1)
-                }
-            } else {
-                VEmpty(text: "Nothing playing")
-            }
-            Rectangle().fill(VPal.track).frame(height: 1)
-            VLabel(text: "Recently watched", color: VPal.plexRecent)
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.title)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Text([item.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.system(size: 11))
-                            .foregroundStyle(VPal.sub)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-            VFoot(date: entry.date)
-        }
-    }
-}
-
 // MARK: - Widget registration helpers
-
-func absVariant<V: View>(kind: String, name: String, content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
-    StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
-        content(entry)
-            .padding(16)
-            .containerBackground(VPal.absBG, for: .widget)
-    }
-    .configurationDisplayName(name)
-    .description(name)
-    .supportedFamilies([.systemLarge])
-}
-
-func plexVariant<V: View>(kind: String, name: String, content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
-    StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
-        content(entry)
-            .padding(16)
-            .containerBackground(VPal.plexBG, for: .widget)
-    }
-    .configurationDisplayName(name)
-    .description(name)
-    .supportedFamilies([.systemLarge])
-}
 
 struct ABSHeroWidget: Widget {
     let kind = "ABSHeroWidget"
@@ -827,7 +510,7 @@ struct ABSHeroWidget: Widget {
         // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             ABSHeroView(entry: entry)
-                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
+                .padding(WidgetInsets.content)
                 .containerBackground(VPal.absBG, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf · Hero")
@@ -837,20 +520,13 @@ struct ABSHeroWidget: Widget {
     }
 }
 
-struct ABSGridWidget: Widget {
-    let kind = "ABSGridWidget"
-    var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Grid") { ABSGridView(entry: $0) }
-    }
-}
-
 struct ABSDenseWidget: Widget {
     let kind = "ABSDenseWidget"
     var body: some WidgetConfiguration {
         // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             ABSDenseView(entry: entry)
-                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
+                .padding(WidgetInsets.content)
                 .containerBackground(VPal.absBG, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf · Dense")
@@ -860,40 +536,19 @@ struct ABSDenseWidget: Widget {
     }
 }
 
-struct ABSSplitWidget: Widget {
-    let kind = "ABSSplitWidget"
-    var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Split") { ABSSplitView(entry: $0) }
-    }
-}
-
-struct PlexPosterHeroWidget: Widget {
-    let kind = "PlexPosterHeroWidget"
-    var body: some WidgetConfiguration {
-        plexVariant(kind: kind, name: "Plex · Poster Hero") { PlexPosterHeroView(entry: $0) }
-    }
-}
-
 struct PlexDenseWidget: Widget {
     let kind = "PlexDenseWidget"
     var body: some WidgetConfiguration {
         // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             PlexDenseView(entry: entry)
-                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
+                .padding(WidgetInsets.content)
                 .containerBackground(VPal.plexBG, for: .widget)
         }
         .configurationDisplayName("Plex · Dense")
         .description("Plex · Dense")
         .supportedFamilies([.systemLarge])
         .contentMarginsDisabled()
-    }
-}
-
-struct PlexGridWidget: Widget {
-    let kind = "PlexGridWidget"
-    var body: some WidgetConfiguration {
-        plexVariant(kind: kind, name: "Plex · Grid") { PlexGridView(entry: $0) }
     }
 }
 

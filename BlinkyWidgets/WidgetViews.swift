@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -85,6 +86,7 @@ struct AudiobookshelfView: View {
                             .foregroundColor(Color(hex: "8888aa"))
                     }
                 }
+                Placed(x: 900, y: 30, s: s) { RefreshButton(s: s) }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
@@ -260,6 +262,7 @@ struct PlexView: View {
                             .foregroundColor(Color(hex: "888888"))
                     }
                 }
+                Placed(x: 900, y: 30, s: s) { RefreshButton(s: s) }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }

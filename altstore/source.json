@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.2",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.2/BlinkyShell-unsigned.ipa",
+          "size": 1901499,
+          "minOSVersion": "17.0",
+          "sha256": "ee9cf4dac24b47201a87d2c171288cecbb16e7940e99ca3c183e8a4486bf4bb6",
+          "localizedDescription": "Eight new widget layout variants for testing: Audiobookshelf (Hero, Grid, Minimal, Split) and Plex (Poster Hero, Dense, Grid, Text). Widget refresh button in the corner."
+        },
+        {
           "version": "1.1.1",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.1/BlinkyShell-unsigned.ipa",

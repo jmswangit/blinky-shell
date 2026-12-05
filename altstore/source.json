@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.9",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.9/BlinkyShell-unsigned.ipa",
+          "size": 1910120,
+          "minOSVersion": "17.0",
+          "sha256": "ba8d9f7e848f2b14b4c1a45134fa710a8a3524dd9a06bd9d1c94243dcc0ee140",
+          "localizedDescription": "ABS Dense and Split covers render at full size again."
+        },
+        {
           "version": "1.1.8",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.8/BlinkyShell-unsigned.ipa",

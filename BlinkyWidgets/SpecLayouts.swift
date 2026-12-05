@@ -63,6 +63,8 @@ struct SpecRefresh: View {
 }
 
 struct SpecHeader: View {
+    /// Custom logo, drawn at 18 pt before the title (the header is 20 pt tall).
+    var icon: UIImage? = nil
     let title: String
     let trailing: String
     let color: Color
@@ -70,6 +72,12 @@ struct SpecHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            if let icon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
             Text(title)
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
@@ -136,7 +144,8 @@ struct SpecABSView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SpecHeader(title: "Audiobookshelf",
+            SpecHeader(icon: bundledImage("header-icon", "png"),
+                       title: "Audiobookshelf",
                        trailing: reading.isEmpty ? "Nothing playing" : "\(reading.count) listening",
                        color: VPal.abs,
                        dimmed: entry.pulsing)
@@ -310,7 +319,8 @@ struct SpecPlexView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SpecHeader(title: "Plex",
+            SpecHeader(icon: bundledImage("plex-logo", "webp"),
+                       title: "Plex",
                        trailing: playing.isEmpty ? "Nothing playing" : "\(playing.count) playing",
                        color: VPal.plex,
                        dimmed: entry.pulsing)

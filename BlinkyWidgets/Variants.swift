@@ -661,7 +661,7 @@ struct PlexDenseView: View {
                 Rectangle().fill(VPal.track).frame(height: 1)
                 VLabel(text: "Recently watched", color: VPal.plexRecent)
                 VStack(alignment: .leading, spacing: 3) {
-                    ForEach(Array(groups.prefix(7))) { group in
+                    ForEach(Array(groups.prefix(5))) { group in
                         recentRow(group)
                     }
                 }

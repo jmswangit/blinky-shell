@@ -61,12 +61,29 @@ struct PlexItem: Decodable {
 struct LoadedFeed {
     let feed: FeedData?
     let images: [String: Data]
+    /// When this feed was fetched. For cached data this is the time of the last good fetch.
+    let fetchedAt: Date
 }
 
 enum FeedLoader {
+    private static let cacheKey = "lastGoodFeed"
+    private static let cacheTimeKey = "lastGoodFeedAt"
+
     static func load() async -> LoadedFeed {
-        guard let feed = await fetchFeed() else {
-            return LoadedFeed(feed: nil, images: [:])
+        let feed: FeedData
+        let fetchedAt: Date
+        if let fresh = await fetchFeed() {
+            feed = fresh.feed
+            fetchedAt = .now
+            UserDefaults.standard.set(fresh.raw, forKey: cacheKey)
+            UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: cacheTimeKey)
+        } else if let raw = UserDefaults.standard.data(forKey: cacheKey),
+                  let cached = try? JSONDecoder().decode(FeedData.self, from: raw) {
+            // Server unreachable: keep showing the last good feed, dated to when it was fetched.
+            feed = cached
+            fetchedAt = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: cacheTimeKey))
+        } else {
+            return LoadedFeed(feed: nil, images: [:], fetchedAt: .now)
         }
 
         var paths = Set<String>()
@@ -92,16 +109,16 @@ enum FeedLoader {
                 if let data { images[path] = data }
             }
         }
-        return LoadedFeed(feed: feed, images: images)
+        return LoadedFeed(feed: feed, images: images, fetchedAt: fetchedAt)
     }
 
-    private static func fetchFeed() async -> FeedData? {
+    private static func fetchFeed() async -> (feed: FeedData, raw: Data)? {
         var request = URLRequest(url: WidgetConfig.dataURL)
         request.timeoutInterval = 20
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-            return try JSONDecoder().decode(FeedData.self, from: data)
+            return (try JSONDecoder().decode(FeedData.self, from: data), data)
         } catch {
             return nil
         }
@@ -180,7 +197,7 @@ struct FeedProvider: TimelineProvider {
                 let normal = FeedEntry(date: .now.addingTimeInterval(2.5), feed: loaded.feed, images: loaded.images)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
             } else {
-                let entry = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images)
+                let entry = FeedEntry(date: loaded.fetchedAt, feed: loaded.feed, images: loaded.images)
                 completion(Timeline(entries: [entry], policy: .after(next)))
             }
         }

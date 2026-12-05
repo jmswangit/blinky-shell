@@ -245,7 +245,7 @@ func specMosaic(_ paths: [String?], width: CGFloat, images: [String: Data]) -> s
     .frame(height: SpecFrame.height, alignment: .top)
 }
 
-// MARK: - ABS (active rows on hold; v12 recents and nothing-playing mosaic)
+// MARK: - ABS (option B from v13)
 
 struct SpecABSView: View {
     let entry: FeedEntry
@@ -269,12 +269,10 @@ struct SpecABSView: View {
                         if reading.isEmpty {
                             specMosaic(recents.map { $0.coverPath }, width: 96, images: entry.images)
                                 .frame(maxWidth: .infinity)
-                        } else if reading.count == 1 {
-                            heroCard(reading[0])
                         } else {
-                            activeList
+                            coverGrid
                         }
-                        recentRow
+                        recentRows
                     }
                 }
             }
@@ -283,98 +281,57 @@ struct SpecABSView: View {
         }
     }
 
-    // One active listener: hero card, 136 pt cover. Approved spec; held until v13.
-    private func heroCard(_ book: ReadingItem) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 136, height: 136, radius: 14)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(book.title)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                Text(vName(book.user))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                VBar(value: book.progress, tint: VPal.abs)
-                HStack(spacing: 4) {
-                    Text("\(SpecText.percent(book.progress)) ·")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(VPal.sub)
-                    if let ago = specAgoMs(book.lastUpdate) {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.abs)
-                            .widgetAccentable()
+    /// Option B: fixed 96 pt covers, 3 per row, wrapping to a second row. Caption is "user · pct%" under each cover.
+    /// One row is 111 pt (96 + 3 + 12); two rows are 228 pt (2 × 111 + 6). Shows at most 6.
+    private var coverGrid: some View {
+        let shown = Array(reading.prefix(6))
+        let rows = stride(from: 0, to: shown.count, by: 3).map { Array(shown[$0..<min($0 + 3, shown.count)]) }
+        let blockHeight: CGFloat = rows.count > 1 ? 228 : 111
+        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .top, spacing: SpecFrame.gap) {
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, book in
+                        absCover(book)
                     }
                 }
+            }
+        }
+        .frame(height: blockHeight, alignment: .top)
+    }
+
+    private func absCover(_ book: ReadingItem) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            SpecArt(image: remoteImage(book.coverPath, in: entry.images),
+                    width: 96, height: 96, radius: 10, badge: "now")
+            Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-            }
-            .frame(width: 192, height: 136)
+                .frame(width: 96, height: 12, alignment: .leading)
         }
-        .frame(height: 136)
+        .frame(width: 96)
     }
 
-    // Two or more active listeners: compact rows. Four or more: two rows and a "+N more" line.
-    @ViewBuilder private var activeList: some View {
-        if reading.count <= 3 {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                ForEach(Array(reading.enumerated()), id: \.offset) { _, book in
-                    compactRow(book)
-                }
-            }
-        } else {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                compactRow(reading[0])
-                compactRow(reading[1])
-                Text("+\(reading.count - 2) more listening")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(VPal.abs)
-                    .widgetAccentable()
-                    .frame(height: SpecMetrics.moreHeight, alignment: .leading)
-            }
-        }
-    }
-
-    private func compactRow(_ book: ReadingItem) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 60, height: 60, radius: 10)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(book.title)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    if let ago = specAgoMs(book.lastUpdate) {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.abs)
-                            .widgetAccentable()
+    /// Recents: 2 rows of 4 tiles when fewer than 4 are active (1 to 3); otherwise 1 row.
+    /// With nothing playing, the mosaic takes the space, so it stays at 1 row.
+    private var recentRows: some View {
+        let perRow = 4
+        let rowCount = (1...3).contains(reading.count) ? 2 : 1
+        let shown = Array(recents.prefix(perRow * rowCount))
+        let rows = stride(from: 0, to: shown.count, by: perRow).map { Array(shown[$0..<min($0 + perRow, shown.count)]) }
+        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .top, spacing: SpecFrame.gap) {
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, item in
+                        absRecentTile(item)
                     }
                 }
-                Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                VBar(value: book.progress, tint: VPal.abs)
-                    .padding(.top, 2)
+                .frame(height: 78, alignment: .top)
             }
         }
-        .frame(height: 68)
     }
 
-    /// Four recents, 80 pt tiles: 64×64 cover, "user · pct%". 78 pt tall.
-    private var recentRow: some View {
-        HStack(alignment: .top, spacing: SpecFrame.gap) {
-            ForEach(Array(recents.prefix(4).enumerated()), id: \.offset) { _, item in
-                absRecentTile(item)
-            }
-        }
-        .frame(height: 78, alignment: .top)
-    }
-
+    /// 80 pt tile: 64×64 cover, "user · pct%". 78 pt tall.
     private func absRecentTile(_ item: RecentItem) -> some View {
         VStack(alignment: .center, spacing: 2) {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),

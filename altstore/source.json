@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.11",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.11/BlinkyShell-unsigned.ipa",
+          "size": 1916031,
+          "minOSVersion": "17.0",
+          "sha256": "de5cc564c8f69c8f359da2033d0d0352875753bd3891e2d930a918de963aae37",
+          "localizedDescription": "ABS Dense sits closer to the edges and corners, with a smaller white age label."
+        },
+        {
           "version": "1.1.10",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.10/BlinkyShell-unsigned.ipa",

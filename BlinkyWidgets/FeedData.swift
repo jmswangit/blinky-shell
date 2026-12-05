@@ -154,6 +154,8 @@ struct FeedEntry: TimelineEntry {
     let date: Date
     let feed: FeedData?
     let images: [String: Data]
+    /// True for the dimmed frame shown right after a refresh tap.
+    var pulsing = false
 }
 
 struct FeedProvider: TimelineProvider {
@@ -168,10 +170,24 @@ struct FeedProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<FeedEntry>) -> Void) {
         Task {
             let loaded = await FeedLoader.load()
-            let entry = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images)
             let next = Date.now.addingTimeInterval(15 * 60)
-            completion(Timeline(entries: [entry], policy: .after(next)))
+            // A refresh tap sets this flag (see RefreshWidgetsIntent). Show a dimmed
+            // frame, then the normal one, so the system animates the flash.
+            let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
+            UserDefaults.standard.removeObject(forKey: RefreshPulse.key)
+            if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
+                let dim = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images, pulsing: true)
+                let normal = FeedEntry(date: .now.addingTimeInterval(1.5), feed: loaded.feed, images: loaded.images)
+                completion(Timeline(entries: [dim, normal], policy: .after(next)))
+            } else {
+                let entry = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images)
+                completion(Timeline(entries: [entry], policy: .after(next)))
+            }
         }
     }
 }
 
+
+enum RefreshPulse {
+    static let key = "refreshPulseAt"
+}

@@ -122,11 +122,14 @@ struct VLabel: View {
 }
 
 struct VRefresh: View {
+    var dimmed = false
+
     var body: some View {
         Button(intent: RefreshWidgetsIntent()) {
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.white.opacity(dimmed ? 0.35 : 0.8))
+                .animation(.easeInOut(duration: 0.8), value: dimmed)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(Color.white.opacity(0.1)))
         }
@@ -156,6 +159,7 @@ struct VHeader: View {
 struct VFoot: View {
     let date: Date
     var showsAge = false
+    var dimmed = false
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -167,7 +171,8 @@ struct VFoot: View {
                 // Minutes only: "just now" under a minute, then "Nm ago". Set when the widget renders.
                 Text(Format.timeAgo(date.timeIntervalSince1970 * 1000))
                     .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(dimmed ? VPal.faint : .white)
+                    .animation(.easeInOut(duration: 0.8), value: dimmed)
             }
         }
     }
@@ -422,7 +427,7 @@ struct ABSSplitView: View {
 func staleReadingAgo(_ lastUpdate: Double?, at date: Date) -> String? {
     guard let lastUpdate else { return nil }
     let ageMs = date.timeIntervalSince1970 * 1000 - lastUpdate
-    return ageMs > 5 * 60_000 ? Format.timeAgo(lastUpdate) : nil
+    return ageMs > 3 * 60_000 ? Format.timeAgo(lastUpdate) : nil
 }
 
 struct ABSDenseView: View {
@@ -443,7 +448,7 @@ struct ABSDenseView: View {
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(VPal.abs)
                 Spacer()
-                VRefresh()
+                VRefresh(dimmed: entry.pulsing)
             }
             if reading.isEmpty {
                 VEmpty(text: "Nothing being read")
@@ -490,7 +495,7 @@ struct ABSDenseView: View {
                 }
             }
             Spacer(minLength: 0)
-            VFoot(date: entry.date, showsAge: true)
+            VFoot(date: entry.date, showsAge: true, dimmed: entry.pulsing)
         }
     }
 }

@@ -7,6 +7,7 @@ struct RefreshWidgetsIntent: AppIntent {
     static var title: LocalizedStringResource = "Refresh Homepage Widgets"
 
     func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: RefreshPulse.key)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

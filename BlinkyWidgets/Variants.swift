@@ -26,8 +26,29 @@ func vName(_ name: String) -> String {
 struct SquareArt: View {
     let image: UIImage?
     var radius: CGFloat = 8
+    /// When set, the cover is an exact square of this size (no aspect-ratio sizing).
+    var size: CGFloat? = nil
 
     var body: some View {
+        if let size {
+            artwork
+                .frame(width: size, height: size)
+                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        } else {
+            flexible
+        }
+    }
+
+    @ViewBuilder private var artwork: some View {
+        if let image {
+            Image(uiImage: image).resizable().scaledToFill()
+        } else {
+            Rectangle().fill(Color.white.opacity(0.08))
+        }
+    }
+
+    private var flexible: some View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
@@ -159,7 +180,7 @@ struct ABSRecentLine: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            SquareArt(image: image, radius: 7).frame(width: 34)
+            SquareArt(image: image, radius: 7, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
                     .font(.system(size: 13, weight: .semibold))
@@ -211,8 +232,7 @@ struct ABSHeroView: View {
             VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
             if let book {
                 HStack(alignment: .top, spacing: 14) {
-                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14)
-                        .frame(width: 110)
+                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 110)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(book.title)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -355,8 +375,7 @@ struct ABSSplitView: View {
         VStack(alignment: .leading, spacing: 12) {
             VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
             HStack(alignment: .top, spacing: 14) {
-                SquareArt(image: remoteImage(book?.coverPath, in: entry.images), radius: 12)
-                    .frame(width: 118)
+                SquareArt(image: remoteImage(book?.coverPath, in: entry.images), radius: 12, size: 118)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(book?.title ?? "Nothing being read")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -410,8 +429,7 @@ struct ABSDenseView: View {
             }
             if let book {
                 HStack(spacing: 10) {
-                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5)
-                        .frame(width: 40)
+                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5, size: 40)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(book.title)
                             .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -432,8 +450,7 @@ struct ABSDenseView: View {
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 8) {
-                        SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 4)
-                            .frame(width: 24)
+                        SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 4, size: 24)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title)
                                 .font(.system(size: 11, weight: .semibold))

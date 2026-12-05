@@ -477,17 +477,17 @@ struct ABSDenseView: View {
             }
             Rectangle().fill(VPal.track).frame(height: 1)
             VLabel(text: "Recent", color: VPal.abs)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 5) {
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 8) {
-                        SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 4, size: 24)
+                        SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 5, size: 34)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title)
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             Text("\(vName(item.user)) · \(Int(item.progress * 100))% · \(Format.timeAgo(item.updatedAt))")
-                                .font(.system(size: 9, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(VPal.sub)
                                 .lineLimit(1)
                         }
@@ -654,7 +654,7 @@ struct PlexDenseView: View {
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(VPal.plex)
                 Spacer()
-                VRefresh()
+                VRefresh(dimmed: entry.pulsing)
             }
             if playing.isEmpty {
                 VEmpty(text: "Nothing playing")
@@ -689,7 +689,7 @@ struct PlexDenseView: View {
                 }
             }
             Spacer(minLength: 0)
-            VFoot(date: entry.date)
+            VFoot(date: entry.date, showsAge: true, dimmed: entry.pulsing)
         }
     }
 
@@ -845,7 +845,7 @@ struct ABSDenseWidget: Widget {
         // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             ABSDenseView(entry: entry)
-                .padding(EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 4))
+                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
                 .containerBackground(VPal.absBG, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf · Dense")
@@ -872,7 +872,16 @@ struct PlexPosterHeroWidget: Widget {
 struct PlexDenseWidget: Widget {
     let kind = "PlexDenseWidget"
     var body: some WidgetConfiguration {
-        plexVariant(kind: kind, name: "Plex · Dense") { PlexDenseView(entry: $0) }
+        // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
+        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+            PlexDenseView(entry: entry)
+                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
+                .containerBackground(VPal.plexBG, for: .widget)
+        }
+        .configurationDisplayName("Plex · Dense")
+        .description("Plex · Dense")
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
     }
 }
 

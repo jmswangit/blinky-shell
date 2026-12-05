@@ -177,7 +177,7 @@ struct FeedProvider: TimelineProvider {
             UserDefaults.standard.removeObject(forKey: RefreshPulse.key)
             if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
                 let dim = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images, pulsing: true)
-                let normal = FeedEntry(date: .now.addingTimeInterval(1.5), feed: loaded.feed, images: loaded.images)
+                let normal = FeedEntry(date: .now.addingTimeInterval(2.5), feed: loaded.feed, images: loaded.images)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
             } else {
                 let entry = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images)

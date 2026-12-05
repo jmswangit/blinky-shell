@@ -25,6 +25,13 @@ enum SpecMetrics {
     }
 }
 
+/// "Nm ago" from epoch milliseconds (ABS feed fields are ms; Plex watchedAt is seconds, see agoText).
+func specAgoMs(_ ms: Double?) -> String? {
+    guard let ms else { return nil }
+    let text = Format.timeAgo(ms)
+    return text.isEmpty ? nil : text
+}
+
 enum SpecText {
     static func footer(_ date: Date) -> String {
         let formatter = DateFormatter()
@@ -172,7 +179,7 @@ struct SpecABSView: View {
                     Text("\(SpecText.percent(book.progress)) ·")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(VPal.sub)
-                    if let ago = agoText(book.lastUpdate) {
+                    if let ago = specAgoMs(book.lastUpdate) {
                         Text(ago)
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(VPal.abs)
@@ -217,7 +224,7 @@ struct SpecABSView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    if let ago = agoText(book.lastUpdate) {
+                    if let ago = specAgoMs(book.lastUpdate) {
                         Text(ago)
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(VPal.abs)
@@ -261,7 +268,7 @@ struct SpecABSView: View {
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(VPal.sub)
                         .lineLimit(1)
-                    if let ago = agoText(item.updatedAt) {
+                    if let ago = specAgoMs(item.updatedAt) {
                         Text(ago)
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(VPal.abs)

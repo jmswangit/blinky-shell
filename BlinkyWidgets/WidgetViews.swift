@@ -150,7 +150,6 @@ struct AudiobookshelfView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.audiobookAccent)
                 Spacer()
-                RefreshButton()
             }
 
             if let audio {
@@ -185,6 +184,9 @@ struct AudiobookshelfView: View {
             UpdatedFooter(date: entry.date)
         }
         .padding(18)
+        .overlay(alignment: .topTrailing) {
+            RefreshButton().padding(8)
+        }
     }
 }
 
@@ -263,7 +265,6 @@ struct PlexView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.plexAccent)
                 Spacer()
-                RefreshButton()
             }
 
             if let plex {
@@ -303,6 +304,9 @@ struct PlexView: View {
             UpdatedFooter(date: entry.date)
         }
         .padding(18)
+        .overlay(alignment: .topTrailing) {
+            RefreshButton().padding(8)
+        }
     }
 }
 

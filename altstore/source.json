@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.13",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.13/BlinkyShell-unsigned.ipa",
+          "size": 1916074,
+          "minOSVersion": "17.0",
+          "sha256": "74cef05e8c3d23b42d83c9880ea098b71d61b28c8b0f9beb9e82cdc14de6fa3d",
+          "localizedDescription": "ABS Dense: reading rows show how long ago the session was last updated when it isn't live at refresh."
+        },
+        {
           "version": "1.1.12",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.12/BlinkyShell-unsigned.ipa",

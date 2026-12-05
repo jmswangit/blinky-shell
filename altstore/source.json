@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.15",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.15/BlinkyShell-unsigned.ipa",
+          "size": 1918920,
+          "minOSVersion": "17.0",
+          "sha256": "19c15167782276e797494d44ae09b465a31417c5691b1b99356858000bc5b51d",
+          "localizedDescription": "Dense widgets: slightly wider margins, bigger recent rows, Plex Dense with tight margins and an age label. The refresh dim does not appear on device yet."
+        },
+        {
           "version": "1.1.14",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.14/BlinkyShell-unsigned.ipa",

@@ -304,7 +304,9 @@ struct SpecPlexView: View {
     private var playingHeight: CGFloat {
         switch playing.count {
         case 0: return 0
-        case 1...4: return CGFloat(playing.count) * 52 + CGFloat(playing.count - 1) * SpecMetrics.rowGap
+        case 1...3: return CGFloat(playing.count) * 52 + CGFloat(playing.count - 1) * SpecMetrics.rowGap
+        // Four playing: 2×2 grid of 64×96 posters, 96 + 6 + 96 = 198 pt (widget-design-review-v9 .ov2.plex).
+        case 4: return 198
         default: return 188
         }
     }
@@ -312,6 +314,8 @@ struct SpecPlexView: View {
     /// 0 playing: 5 rows at 44 pt. Otherwise the spec formula, with minimum 2 when 4 or fewer playing.
     private var recentCount: Int {
         if playing.isEmpty { return min(5, groups.count) }
+        // Four playing: one row of four recent tiles (308 of 314 pt total).
+        if playing.count == 4 { return min(4, groups.count) }
         let remaining = SpecMetrics.rowsHeight - playingHeight - SpecMetrics.sectionGap
         let minimum = playing.count <= 4 ? 2 : 0
         return min(groups.count, SpecMetrics.recentCount(remaining: remaining, cap: 5, minimum: minimum))
@@ -330,7 +334,9 @@ struct SpecPlexView: View {
                     SpecNoData()
                 } else {
                     VStack(alignment: .leading, spacing: SpecMetrics.sectionGap) {
-                        if !playing.isEmpty {
+                        if playing.count == 4 {
+                            playingGrid
+                        } else if !playing.isEmpty {
                             playingList
                         }
                         recentList
@@ -356,6 +362,98 @@ struct SpecPlexView: View {
                     .frame(height: SpecMetrics.moreHeight, alignment: .leading)
             }
         }
+    }
+
+    /// Four playing: 2×2 grid of 64×96 posters with a name band (top) and "now" badge (bottom right).
+    private var playingGrid: some View {
+        let p = Array(playing.prefix(4))
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                posterTile(p[0])
+                posterTile(p[1])
+            }
+            HStack(spacing: 6) {
+                posterTile(p[2])
+                posterTile(p[3])
+            }
+        }
+        .frame(height: 198, alignment: .top)
+    }
+
+    private func posterTile(_ item: PlexItem) -> some View {
+        ZStack {
+            VArt(image: remoteImage(item.posterPath, in: entry.images), width: 64, height: 96, radius: 10)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Text(vName(item.user ?? ""))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 4)
+                        .frame(height: 12)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.6)))
+                    Spacer(minLength: 0)
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Text("now")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 4)
+                        .frame(height: 12)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.66)))
+                }
+            }
+            .padding(3)
+        }
+        .frame(width: 64, height: 96)
+    }
+
+    /// Four playing: one row of four 80 pt recent tiles with 43×64 posters (widget-design-review-v9 .rg.plex).
+    /// 4 × 80 + 3 × 6 = 338 pt wide, 102 pt tall.
+    private var tileRow: some View {
+        HStack(alignment: .top, spacing: 6) {
+            ForEach(Array(groups.prefix(4))) { group in
+                recentTile(group)
+            }
+        }
+        .frame(height: 102, alignment: .top)
+    }
+
+    private func recentTile(_ group: PlexGroup) -> some View {
+        VStack(alignment: .center, spacing: 2) {
+            ZStack(alignment: .bottomTrailing) {
+                VArt(image: remoteImage(group.poster, in: entry.images), width: 43, height: 64, radius: 6)
+                if let ago = group.ago {
+                    Text(ago.replacingOccurrences(of: " ago", with: ""))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 3)
+                        .frame(height: 12)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.66)))
+                        .widgetAccentable()
+                        .offset(x: 2, y: -2)
+                }
+            }
+            .frame(width: 43, height: 64)
+            Text(group.title)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+            Text(group.episodeText)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.plex)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+            Text(group.user)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.sub)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+        }
+        .frame(width: 80)
     }
 
     private func playingRow(_ item: PlexItem) -> some View {
@@ -388,6 +486,14 @@ struct SpecPlexView: View {
     }
 
     @ViewBuilder private var recentList: some View {
+        if playing.count == 4 {
+            tileRow
+        } else {
+            listRows
+        }
+    }
+
+    @ViewBuilder private var listRows: some View {
         let shown = Array(groups.prefix(recentCount))
         let rowHeight: CGFloat = playing.isEmpty ? 44 : 34
         if !shown.isEmpty {

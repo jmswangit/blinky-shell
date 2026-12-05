@@ -367,6 +367,15 @@ struct PlexGroup: Identifiable {
     var base: String = ""
     /// "Nm ago" for the newest watch in the group, nil when unknown.
     var ago: String? = nil
+    /// Viewer name (alias-free, vName applied) and episode text such as "S1E3" or "S1E1 – S1E3". Used by the tile layout.
+    var user: String = ""
+    var episodeText: String = ""
+}
+
+/// "S1E3" for one episode, "S1E1 – S1E3" for a range, "" when there are no episode numbers.
+func tileEpisodeText(_ b: PlexBucket) -> String {
+    guard let lo = b.low, let hi = b.high else { return "" }
+    return lo == hi ? episodeLabel(lo) : "\(episodeLabel(lo)) – \(episodeLabel(hi))"
 }
 
 /// "Nm ago" from epoch seconds; nil when unknown. watchedAt is seconds, Format.timeAgo takes ms.
@@ -444,7 +453,7 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
         if b.count == 1 {
             let base = [b.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             return PlexGroup(id: "\(idx)", title: item.title, detail: base, poster: item.posterPath,
-                             base: base, ago: agoText(item.watchedAt))
+                             base: base, ago: agoText(item.watchedAt), user: b.user, episodeText: tileEpisodeText(b))
         }
         var base = "\(b.user) · \(b.count) episodes"
         if let lo = b.low, let hi = b.high {
@@ -456,7 +465,7 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
             detail += " · \(Format.timeAgo(latest * 1000))"
         }
         return PlexGroup(id: "\(idx)", title: b.show, detail: detail, poster: item.posterPath,
-                         base: base, ago: agoText(b.latest))
+                         base: base, ago: agoText(b.latest), user: b.user, episodeText: tileEpisodeText(b))
     }
 }
 

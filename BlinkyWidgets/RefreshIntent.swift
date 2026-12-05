@@ -1,4 +1,5 @@
 import AppIntents
+import SwiftUI
 import WidgetKit
 
 /// Runs when the refresh button in the widget is tapped; it reloads both widgets' timelines.

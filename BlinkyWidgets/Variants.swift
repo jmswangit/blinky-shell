@@ -333,7 +333,7 @@ struct ABSDenseView: View {
                 }
             }
             Spacer(minLength: 0)
-            VFoot(date: entry.date, showsAge: true, dimmed: entry.pulsing)
+            VFoot(date: entry.date)
         }
     }
 }
@@ -481,7 +481,7 @@ struct PlexDenseView: View {
                 }
             }
             Spacer(minLength: 0)
-            VFoot(date: entry.date, showsAge: true, dimmed: entry.pulsing)
+            VFoot(date: entry.date)
         }
     }
 

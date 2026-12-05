@@ -8,7 +8,7 @@ import WidgetKit
 /// Margins for the shipped layouts. Used by the widgets and by the CI preview,
 /// so a preview is pixel-for-pixel the layout that ships.
 enum WidgetInsets {
-    static let content = EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8)
+    static let content = EdgeInsets(top: 11, leading: 11, bottom: 11, trailing: 11)
 }
 
 enum VPal {
@@ -147,6 +147,7 @@ struct VHeader: View {
     let title: String
     let color: Color
     let icon: UIImage?
+    var dimmed = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -157,7 +158,7 @@ struct VHeader: View {
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
             Spacer()
-            VRefresh()
+            VRefresh(dimmed: dimmed)
         }
     }
 }
@@ -217,24 +218,26 @@ struct ABSRecentLine: View {
 
 // MARK: - Audiobookshelf variants
 
-/// Hero: a large square cover for the current book, with a short recent list.
 struct ABSHeroView: View {
     let entry: FeedEntry
 
     var body: some View {
         let audio = entry.feed?.audiobooks
         let book = audio?.reading?.first
-        let recent = Array((audio?.recent ?? []).prefix(3))
-        VStack(alignment: .leading, spacing: 12) {
-            VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
+        let all = audio?.recent ?? []
+        // With nothing being read, the hero shows the last book read and the list starts after it.
+        let rest = book == nil ? Array(all.dropFirst()) : all
+        let recent = Array(rest.prefix(3))
+        VStack(alignment: .leading, spacing: 10) {
+            VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"), dimmed: entry.pulsing)
             if let book {
-                HStack(alignment: .center, spacing: 14) {
-                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 136)
-                    VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 12) {
+                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 132)
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(book.title)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                            .lineLimit(2)
+                            .lineLimit(3)
                         Spacer(minLength: 0)
                         VBar(value: book.progress, tint: VPal.abs)
                         Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
@@ -242,8 +245,25 @@ struct ABSHeroView: View {
                             .foregroundStyle(VPal.sub)
                             .lineLimit(1)
                     }
+                    .frame(height: 132)
                 }
-                .frame(height: 136)
+            } else if let last = all.first {
+                HStack(alignment: .top, spacing: 12) {
+                    SquareArt(image: remoteImage(last.coverPath, in: entry.images), radius: 14, size: 132)
+                    VStack(alignment: .leading, spacing: 6) {
+                        VLabel(text: "Last read", color: VPal.faint)
+                        Text(last.title)
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(3)
+                        Spacer(minLength: 0)
+                        Text("\(vName(last.user)) · \(Int(last.progress * 100))% · \(Format.timeAgo(last.updatedAt))")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(VPal.sub)
+                            .lineLimit(1)
+                    }
+                    .frame(height: 132)
+                }
             } else {
                 VEmpty(text: "Nothing being read")
             }
@@ -294,6 +314,7 @@ struct ABSDenseView: View {
                 ForEach(Array(reading.enumerated()), id: \.offset) { _, book in
                     HStack(spacing: 10) {
                         SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5, size: 40)
+                            .frame(width: 44, alignment: .leading)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(book.title)
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -317,8 +338,9 @@ struct ABSDenseView: View {
             VLabel(text: "Recent", color: VPal.abs)
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 5, size: 34)
+                            .frame(width: 44, alignment: .leading)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title)
                                 .font(.system(size: 13, weight: .semibold))
@@ -429,53 +451,35 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
     }
 }
 
-/// Dense: the most listings. Compact header, small now-playing row, and grouped recent items.
 struct PlexDenseView: View {
     let entry: FeedEntry
+
+    /// One artwork column for every row, so all text starts on the same edge.
+    private let artColumn: CGFloat = 44
 
     var body: some View {
         let plex = entry.feed?.plex
         let playing = plex?.nowPlaying ?? []
         let groups = groupRecentPlex(plex?.recent ?? [])
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                if let logo = bundledImage("plex-logo", "webp") {
-                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 20, height: 20)
-                }
-                Text("Plex")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(VPal.plex)
-                Spacer()
-                VRefresh(dimmed: entry.pulsing)
-            }
+            VHeader(title: "Plex", color: VPal.plex, icon: bundledImage("plex-logo", "webp"), dimmed: entry.pulsing)
             if playing.isEmpty {
                 VEmpty(text: "Nothing playing")
                 Rectangle().fill(VPal.track).frame(height: 1)
                 VLabel(text: "Recently watched", color: VPal.plexRecent)
-                VStack(alignment: .leading, spacing: 3) {
+                // Nothing playing: bigger posters fill the space the playing rows would use.
+                VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(groups.prefix(5))) { group in
-                        recentRow(group)
+                        recentRow(group, width: 36, height: 54)
                     }
                 }
             } else {
                 // One recent entry per currently-playing item, paired 1:1.
                 ForEach(Array(playing.enumerated()), id: \.offset) { index, now in
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 10) {
-                            VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(now.title)
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(1)
-                                Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundStyle(VPal.plex)
-                                    .lineLimit(1)
-                            }
-                        }
+                        nowRow(now)
                         if index < groups.count {
-                            recentRow(groups[index])
+                            recentRow(groups[index], width: 24, height: 36)
                         }
                     }
                 }
@@ -485,16 +489,34 @@ struct PlexDenseView: View {
         }
     }
 
-    private func recentRow(_ group: PlexGroup) -> some View {
-        HStack(spacing: 8) {
-            VArt(image: remoteImage(group.poster, in: entry.images), width: 24, height: 36, radius: 5)
+    private func nowRow(_ now: PlexItem) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
+                .frame(width: artColumn, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(now.title)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(VPal.plex)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func recentRow(_ group: PlexGroup, width: CGFloat, height: CGFloat) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            VArt(image: remoteImage(group.poster, in: entry.images), width: width, height: height, radius: 5)
+                .frame(width: artColumn, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 Text(group.title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(group.detail)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(VPal.sub)
                     .lineLimit(1)
             }

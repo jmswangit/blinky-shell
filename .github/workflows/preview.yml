@@ -44,7 +44,7 @@ jobs:
           TEST_RUNNER_PREVIEW_DIR: ${{ runner.temp }}/widget-previews
         run: |
           set -euo pipefail
-          DEVICE=$(xcrun simctl list devices available | grep -E '^\s+iPhone' | head -1 | sed -E 's/^\s+//; s/ \(.*//')
+          DEVICE=$(xcrun simctl list devices available | grep -E '^[[:space:]]+iPhone' | head -1 | sed -E 's/^[[:space:]]+//; s/ \(.*//')
           echo "Simulator: $DEVICE"
           set -o pipefail
           xcodebuild test \

@@ -31,10 +31,19 @@ struct SquareArt: View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Rectangle().fill(Color.white.opacity(0.08))
+                // Pin the image to the measured square. Without this, scaledToFill
+                // sizes itself from the source image's natural size and can overflow
+                // or collapse the cover, which is what broke ABS Dense.
+                GeometryReader { geo in
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
+                    } else {
+                        Rectangle().fill(Color.white.opacity(0.08))
+                    }
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
@@ -520,6 +529,7 @@ struct PlexBucket {
     var low: (Int, Int)?
     var high: (Int, Int)?
     var oldest: Double?
+    var latest: Double?
 }
 
 /// True when two watch times are within two hours of each other.
@@ -552,11 +562,14 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
                 if b.low == nil || n < b.low! { b.low = n }
                 if b.high == nil || n > b.high! { b.high = n }
             }
-            if let t = item.watchedAt { b.oldest = min(b.oldest ?? t, t) }
+            if let t = item.watchedAt {
+                b.oldest = min(b.oldest ?? t, t)
+                b.latest = max(b.latest ?? t, t)
+            }
             buckets[idx] = b
         } else {
             buckets.append(PlexBucket(show: show, user: user, isEpisode: isEpisode, first: item,
-                                      count: 1, low: number, high: number, oldest: item.watchedAt))
+                                      count: 1, low: number, high: number, oldest: item.watchedAt, latest: item.watchedAt))
         }
     }
     return buckets.enumerated().map { idx, b in
@@ -568,6 +581,10 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
         var detail = "\(b.user) · \(b.count) episodes"
         if let lo = b.low, let hi = b.high {
             detail += " · \(episodeLabel(lo)) – \(episodeLabel(hi))"
+        }
+        // watchedAt is epoch seconds; Format.timeAgo takes milliseconds.
+        if let latest = b.latest {
+            detail += " · \(Format.timeAgo(latest * 1000))"
         }
         return PlexGroup(id: "\(idx)", title: b.show, detail: detail, poster: item.posterPath)
     }

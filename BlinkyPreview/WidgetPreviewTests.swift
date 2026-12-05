@@ -47,7 +47,7 @@ final class WidgetPreviewTests: XCTestCase {
                    background: plexBG)
 
         // Approved spec layouts. ABS: 1, 3, 6, 0 active. Plex: 1, 4, 6, 0 playing. Each with 5 recents.
-        for active in [1, 3, 6, 0] {
+        for active in [1, 2, 3, 4, 6, 0] {
             let absEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: active, playing: 0), images: images)
             try render("abs-spec-\(active)", SpecABSView(entry: absEntry).padding(SpecMetrics.insets), background: absBG)
         }
@@ -104,7 +104,7 @@ final class WidgetPreviewTests: XCTestCase {
              "progress": 0.15 + Double(i) * 0.12, "remainingSeconds": 3600.0 + Double(i) * 900,
              "lastUpdate": nowMs - Double(i + 1) * 240_000, "coverPath": "/cover/sample-\(i % 12)"]
         }
-        let recentJSON: [[String: Any]] = (0..<5).map { i in
+        let recentJSON: [[String: Any]] = (0..<7).map { i in
             ["user": users[(i + 1) % users.count], "title": titles[(i + 3) % titles.count],
              "progress": Double((i * 23) % 100) / 100, "updatedAt": nowMs - Double(i + 2) * 1_500_000,
              "coverPath": "/cover/sample-\((i + 4) % 12)", "listened": 1200.0]

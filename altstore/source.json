@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.6",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.6/BlinkyShell-unsigned.ipa",
+          "size": 1909009,
+          "minOSVersion": "17.0",
+          "sha256": "f356fd55bb66fb8cde89a04dacf42d908d98e72cc11539def8a4c762bacce973",
+          "localizedDescription": "Plex Dense posters are larger and use the spare space at the edges. Plex episodes still merge only when watched within 2 hours."
+        },
+        {
           "version": "1.1.5",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.5/BlinkyShell-unsigned.ipa",

@@ -6,6 +6,14 @@ struct HomepageWidgets: WidgetBundle {
     var body: some Widget {
         AudiobookshelfWidget()
         PlexWidget()
+        ABSHeroWidget()
+        ABSGridWidget()
+        ABSMinimalWidget()
+        ABSSplitWidget()
+        PlexPosterHeroWidget()
+        PlexDenseWidget()
+        PlexGridWidget()
+        PlexTextWidget()
     }
 }
 

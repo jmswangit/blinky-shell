@@ -38,6 +38,7 @@ struct RecentItem: Decodable {
     let progress: Double
     let updatedAt: Double?
     let coverPath: String?
+    let listened: Double?
 }
 
 struct PlexFeed: Decodable {

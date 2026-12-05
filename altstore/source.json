@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.1",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.1/BlinkyShell-unsigned.ipa",
+          "size": 1828724,
+          "minOSVersion": "17.0",
+          "sha256": "45c4b8949db3d538f85da2b95ef1d80068fa5892d3759d8c35947957c1dfd4e3",
+          "localizedDescription": "Widget redesign: stacked sections, rounded artwork, and roomier spacing. The refresh button moved to the top-right corner."
+        },
+        {
           "version": "1.1",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1/BlinkyShell-unsigned.ipa",

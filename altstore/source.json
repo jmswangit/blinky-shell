@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.16",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.16/BlinkyShell-unsigned.ipa",
+          "size": 1918921,
+          "minOSVersion": "17.0",
+          "sha256": "387d0c2fcb1853faebfcdff74b21d5d55c9a24f9eb9cd1b50e5f59dc1f0290e9",
+          "localizedDescription": "Plex Dense shows at most 5 recent entries when nothing is playing, so the header stays on screen."
+        },
+        {
           "version": "1.1.15",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.15/BlinkyShell-unsigned.ipa",

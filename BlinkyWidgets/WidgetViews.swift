@@ -26,6 +26,11 @@ func estimatedLines(_ text: String, fontSize: CGFloat, maxWidth: CGFloat, maxLin
     return min(maxLines, max(1, lines))
 }
 
+/// Email-style usernames are shortened to the part before "@" so rows don't truncate.
+func displayName(_ name: String) -> String {
+    name.components(separatedBy: "@").first ?? name
+}
+
 func bundledImage(_ name: String, _ ext: String) -> UIImage? {
     guard let url = Bundle.main.url(forResource: name, withExtension: ext),
           let data = try? Data(contentsOf: url) else { return nil }
@@ -186,7 +191,7 @@ struct AudiobookshelfCanvas: View {
                     .frame(width: rTextMax * s, alignment: .leading)
             }
             Placed(x: rTextX, y: row.y + CGFloat(row.titleLines) * 30 + 4, s: s) {
-                Text("\(item.user) • \(Int(item.progress * 100))% • \(Format.timeAgo(item.updatedAt))")
+                Text("\(displayName(item.user)) • \(Int(item.progress * 100))% • \(Format.timeAgo(item.updatedAt))")
                     .font(.system(size: 20 * s))
                     .foregroundColor(Color(hex: "8888aa"))
                     .lineLimit(1)
@@ -236,10 +241,10 @@ struct AudiobookshelfCanvas: View {
         var y: CGFloat = 170
         let maxWidth: CGFloat = 1000 - (520 + 56 + 14) - 10
         for item in items.prefix(7) {
-            if y + 104 > 960 { break }
+            if y + 110 > 960 { break }
             let lines = estimatedLines(item.title, fontSize: 24, maxWidth: maxWidth, maxLines: 2)
             rows.append(RecentRow(item: item, y: y, titleLines: lines))
-            y += 104
+            y += 110
         }
         return rows
     }

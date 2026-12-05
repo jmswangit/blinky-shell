@@ -245,17 +245,13 @@ struct ABSHeroView: View {
         VStack(alignment: .leading, spacing: 12) {
             VHeader(title: "Audiobooks", color: VPal.abs, icon: bundledImage("header-icon", "png"))
             if let book {
-                HStack(alignment: .top, spacing: 14) {
-                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 110)
-                    VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .center, spacing: 14) {
+                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 136)
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(book.title)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                            .lineLimit(3)
-                        Text(book.author ?? "")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(VPal.sub)
-                            .lineLimit(1)
+                            .lineLimit(2)
                         Spacer(minLength: 0)
                         VBar(value: book.progress, tint: VPal.abs)
                         Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
@@ -264,7 +260,7 @@ struct ABSHeroView: View {
                             .lineLimit(1)
                     }
                 }
-                .frame(height: 110)
+                .frame(height: 136)
             } else {
                 VEmpty(text: "Nothing being read")
             }
@@ -828,7 +824,16 @@ func plexVariant<V: View>(kind: String, name: String, content: @escaping (FeedEn
 struct ABSHeroWidget: Widget {
     let kind = "ABSHeroWidget"
     var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Hero") { ABSHeroView(entry: $0) }
+        // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
+        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+            ABSHeroView(entry: entry)
+                .padding(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 8))
+                .containerBackground(VPal.absBG, for: .widget)
+        }
+        .configurationDisplayName("Audiobookshelf · Hero")
+        .description("Audiobookshelf · Hero")
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
     }
 }
 

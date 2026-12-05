@@ -230,19 +230,19 @@ struct SpecSlot: View {
 }
 
 /// Nothing playing: a 2×2 mosaic of art, 198 pt tall. Missing art shows a grey block.
-func specMosaic(_ paths: [String?], width: CGFloat, images: [String: Data]) -> some View {
+func specMosaic(_ paths: [String?], width: CGFloat, height: CGFloat, radius: CGFloat, images: [String: Data]) -> some View {
     let p: [String?] = (0..<4).map { $0 < paths.count ? paths[$0] : nil }
     return VStack(spacing: SpecFrame.gap) {
         HStack(spacing: SpecFrame.gap) {
-            VArt(image: remoteImage(p[0], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
-            VArt(image: remoteImage(p[1], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+            VArt(image: remoteImage(p[0], in: images), width: width, height: height, radius: radius)
+            VArt(image: remoteImage(p[1], in: images), width: width, height: height, radius: radius)
         }
         HStack(spacing: SpecFrame.gap) {
-            VArt(image: remoteImage(p[2], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
-            VArt(image: remoteImage(p[3], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+            VArt(image: remoteImage(p[2], in: images), width: width, height: height, radius: radius)
+            VArt(image: remoteImage(p[3], in: images), width: width, height: height, radius: radius)
         }
     }
-    .frame(height: SpecFrame.height, alignment: .top)
+    .frame(height: height * 2 + SpecFrame.gap, alignment: .top)
 }
 
 // MARK: - ABS (option B from v13)
@@ -267,12 +267,14 @@ struct SpecABSView: View {
                 } else {
                     VStack(alignment: .leading, spacing: SpecFrame.recentsGap) {
                         if reading.isEmpty {
-                            specMosaic(recents.map { $0.coverPath }, width: 96, images: entry.images)
+                            // Nothing playing: 80×80 covers in the mosaic and in the recents row. 166 + 8 + 95 = 269 pt.
+                            specMosaic(recents.prefix(4).map { $0.coverPath }, width: 80, height: 80, radius: 10, images: entry.images)
                                 .frame(maxWidth: .infinity)
+                            nothingRecentRow
                         } else {
                             coverGrid
+                            recentRows
                         }
-                        recentRows
                     }
                 }
             }
@@ -316,6 +318,7 @@ struct SpecABSView: View {
     /// With nothing playing, the mosaic takes the space, so it stays at 1 row.
     private var recentRows: some View {
         let perRow = 4
+        // Only used with 1 or more active: 2 rows for 1–3, 1 row for 4+.
         let rowCount = (1...3).contains(reading.count) ? 2 : 1
         let shown = Array(recents.prefix(perRow * rowCount))
         let rows = stride(from: 0, to: shown.count, by: perRow).map { Array(shown[$0..<min($0 + perRow, shown.count)]) }
@@ -332,6 +335,32 @@ struct SpecABSView: View {
     }
 
     /// 80 pt tile: 64×64 cover, "user · pct%". 78 pt tall.
+    /// Nothing playing: four recents after the mosaic's four, 80×80 covers, caption under each. 95 pt tall.
+    /// The live feed has 7 ABS recents, so this row shows 3 tiles until there are 8.
+    private var nothingRecentRow: some View {
+        HStack(alignment: .top, spacing: SpecFrame.gap) {
+            ForEach(Array(recents.dropFirst(4).prefix(4).enumerated()), id: \.offset) { _, item in
+                absNothingTile(item)
+            }
+        }
+        .frame(height: 95, alignment: .top)
+    }
+
+    private func absNothingTile(_ item: RecentItem) -> some View {
+        VStack(alignment: .center, spacing: 0) {
+            SpecArt(image: remoteImage(item.coverPath, in: entry.images),
+                    width: 80, height: 80, radius: 10,
+                    badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
+            Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+                .padding(.top, 3)
+        }
+        .frame(width: 80)
+    }
+
     private func absRecentTile(_ item: RecentItem) -> some View {
         VStack(alignment: .center, spacing: 2) {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
@@ -369,12 +398,14 @@ struct SpecPlexView: View {
                 } else {
                     VStack(alignment: .leading, spacing: SpecFrame.recentsGap) {
                         if playing.isEmpty {
-                            specMosaic(groups.map { $0.poster }, width: 64, images: entry.images)
+                            // Nothing playing: 58×87 (2:3) posters in the mosaic and in the recents row. 180 + 8 + 125 = 313 pt.
+                            specMosaic(groups.prefix(4).map { $0.poster }, width: 58, height: 87, radius: 6, images: entry.images)
                                 .frame(maxWidth: .infinity)
+                            nothingRecentRow
                         } else {
                             activeFrame
+                            recentRow
                         }
-                        recentRow
                     }
                 }
             }
@@ -426,6 +457,41 @@ struct SpecPlexView: View {
             }
         }
         .frame(height: 102, alignment: .top)
+    }
+
+    /// Nothing playing: four recents after the mosaic's four, 58×87 posters (2:3). 125 pt tall.
+    private var nothingRecentRow: some View {
+        HStack(alignment: .top, spacing: SpecFrame.gap) {
+            ForEach(Array(groups.dropFirst(4).prefix(4))) { group in
+                plexNothingTile(group)
+            }
+        }
+        .frame(height: 125, alignment: .top)
+    }
+
+    private func plexNothingTile(_ group: PlexGroup) -> some View {
+        VStack(alignment: .center, spacing: 0) {
+            SpecArt(image: remoteImage(group.poster, in: entry.images),
+                    width: 58, height: 87, radius: 6,
+                    badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
+            Text(group.title)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+                .padding(.top, 2)
+            Text(group.episodeText)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.plex)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+            Text(group.user)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.sub)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
+        }
+        .frame(width: 80)
     }
 
     private func plexRecentTile(_ group: PlexGroup) -> some View {

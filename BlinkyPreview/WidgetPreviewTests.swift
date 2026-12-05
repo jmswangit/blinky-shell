@@ -127,6 +127,12 @@ final class WidgetPreviewTests: XCTestCase {
              "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 14400],
             ["title": "Little Meridian", "subtitle": "2022 · 1h 37m", "user": "Bob", "progress": "100%",
              "posterPath": "/poster/sample-show", "watchedAt": nowSec - 20000],
+            ["title": "Copper Season", "subtitle": "2025 · 1h 49m", "user": "Carol", "progress": "100%",
+             "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 26000],
+            ["title": "Hollow Summit", "subtitle": "2021 · 2h 2m", "user": "Dan", "progress": "100%",
+             "posterPath": "/poster/sample-show", "watchedAt": nowSec - 32000],
+            ["title": "Velvet Engines", "subtitle": "2024 · 1h 44m", "user": "Alice", "progress": "100%",
+             "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 38000],
         ]
 
         let json: [String: Any] = [

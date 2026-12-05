@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.20",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.20/BlinkyShell-unsigned.ipa",
+          "size": 1890086,
+          "minOSVersion": "17.0",
+          "sha256": "6a4d61ca25cc27acd75c211ba12a2901650e9710b53d72c3684e5aa697d4d185",
+          "localizedDescription": "Widgets keep showing the last good feed when the server is unreachable, dated to when it was fetched."
+        },
+        {
           "version": "1.1.19",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.19/BlinkyShell-unsigned.ipa",

@@ -1,3 +1,5 @@
+import WidgetKit
+import SwiftUI
 import Foundation
 
 /// The widget server runs on oracle-vm and is reached over Tailscale.
@@ -147,3 +149,29 @@ enum Format {
         return "Updated: \(formatter.string(from: date))"
     }
 }
+
+struct FeedEntry: TimelineEntry {
+    let date: Date
+    let feed: FeedData?
+    let images: [String: Data]
+}
+
+struct FeedProvider: TimelineProvider {
+    func placeholder(in context: Context) -> FeedEntry {
+        FeedEntry(date: .now, feed: nil, images: [:])
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (FeedEntry) -> Void) {
+        completion(FeedEntry(date: .now, feed: nil, images: [:]))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<FeedEntry>) -> Void) {
+        Task {
+            let loaded = await FeedLoader.load()
+            let entry = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images)
+            let next = Date.now.addingTimeInterval(15 * 60)
+            completion(Timeline(entries: [entry], policy: .after(next)))
+        }
+    }
+}
+

@@ -106,6 +106,24 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
 
+  BlinkyPreview:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BlinkyWidgets
+        excludes:
+          - "Info.plist"
+          - "HomepageWidgets.swift"
+      - path: BlinkyPreview
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cool.swan.blinkyshell.preview
+        PRODUCT_NAME: BlinkyPreview
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_STYLE: Automatic
+
 schemes:
   BlinkyShell:
     build:
@@ -119,3 +137,11 @@ schemes:
       config: Debug
     archive:
       config: Release
+  BlinkyPreview:
+    build:
+      targets:
+        BlinkyPreview: [test]
+    test:
+      config: Debug
+      targets:
+        - BlinkyPreview

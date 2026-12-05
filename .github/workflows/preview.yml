@@ -1,0 +1,63 @@
+name: Widget previews
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "BlinkyWidgets/**"
+      - "BlinkyPreview/**"
+      - "project.yml"
+      - ".github/workflows/preview.yml"
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  previews:
+    # Renders widget layouts with synthetic data. Nothing is published from here.
+    runs-on: xcode-27
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27.2 (fall back to newest 27.x)
+        run: |
+          set -euo pipefail
+          PICK=/Applications/Xcode_27.2.app
+          if [ ! -d "$PICK" ]; then
+            PICK=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          fi
+          sudo xcode-select -s "$PICK/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Render widget snapshots
+        env:
+          TEST_RUNNER_PREVIEW_DIR: ${{ runner.temp }}/widget-previews
+        run: |
+          set -euo pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -E '^\s+iPhone' | head -1 | sed -E 's/^\s+//; s/ \(.*//')
+          echo "Simulator: $DEVICE"
+          set -o pipefail
+          xcodebuild test \
+            -project BlinkyShell.xcodeproj \
+            -scheme BlinkyPreview \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            CODE_SIGNING_ALLOWED=NO | tail -n 80
+          ls -la "$TEST_RUNNER_PREVIEW_DIR"
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-previews
+          path: ${{ runner.temp }}/widget-previews
+          if-no-files-found: warn

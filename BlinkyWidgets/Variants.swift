@@ -166,8 +166,8 @@ struct VFoot: View {
             if showsAge {
                 // System-driven relative date: keeps counting without a timeline reload.
                 Text("\(date, style: .relative) ago")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(VPal.faint)
+                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white)
             }
         }
     }
@@ -786,12 +786,10 @@ struct PlexTextView: View {
 
 // MARK: - Widget registration helpers
 
-func absVariant<V: View>(kind: String, name: String,
-                        inset: EdgeInsets = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
-                        content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
+func absVariant<V: View>(kind: String, name: String, content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
         content(entry)
-            .padding(inset)
+            .padding(16)
             .containerBackground(VPal.absBG, for: .widget)
     }
     .configurationDisplayName(name)
@@ -827,8 +825,16 @@ struct ABSGridWidget: Widget {
 struct ABSDenseWidget: Widget {
     let kind = "ABSDenseWidget"
     var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Dense",
-                   inset: EdgeInsets(top: 12, leading: 8, bottom: 10, trailing: 6)) { ABSDenseView(entry: $0) }
+        // contentMarginsDisabled removes WidgetKit's default inset so the padding below is the real margin.
+        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+            ABSDenseView(entry: entry)
+                .padding(EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 4))
+                .containerBackground(VPal.absBG, for: .widget)
+        }
+        .configurationDisplayName("Audiobookshelf · Dense")
+        .description("Audiobookshelf · Dense")
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
     }
 }
 

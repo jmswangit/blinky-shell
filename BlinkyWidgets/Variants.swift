@@ -164,8 +164,8 @@ struct VFoot: View {
                 .foregroundStyle(VPal.faint)
                 .frame(maxWidth: .infinity)
             if showsAge {
-                // System-driven relative date: keeps counting without a timeline reload.
-                Text("\(date, style: .relative) ago")
+                // Minutes only: "just now" under a minute, then "Nm ago". Set when the widget renders.
+                Text(Format.timeAgo(date.timeIntervalSince1970 * 1000))
                     .font(.system(size: 9, weight: .medium, design: .rounded))
                     .foregroundStyle(.white)
             }

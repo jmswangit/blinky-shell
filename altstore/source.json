@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.5",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.5/BlinkyShell-unsigned.ipa",
+          "size": 1908997,
+          "minOSVersion": "17.0",
+          "sha256": "f2c1ef9dc124e2255a173a0acaeaabb7b9daa78142ff17e6880b41a1f88373a7",
+          "localizedDescription": "Plex episodes of the same show merge only when watched within 2 hours of each other. Audiobookshelf Dense shows all recent sessions."
+        },
+        {
           "version": "1.1.4",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.4/BlinkyShell-unsigned.ipa",

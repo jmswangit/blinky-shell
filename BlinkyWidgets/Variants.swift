@@ -234,16 +234,18 @@ struct ABSHeroView: View {
                 HStack(alignment: .top, spacing: 12) {
                     SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 14, size: 132)
                     VStack(alignment: .leading, spacing: 6) {
+                        Spacer(minLength: 0)
                         Text(book.title)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .lineLimit(3)
-                        Spacer(minLength: 0)
                         VBar(value: book.progress, tint: VPal.abs)
+                            .padding(.top, 6)
                         Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(VPal.sub)
                             .lineLimit(1)
+                        Spacer(minLength: 0)
                     }
                     .frame(height: 132)
                 }
@@ -480,6 +482,19 @@ struct PlexDenseView: View {
                         nowRow(now)
                         if index < groups.count {
                             recentRow(groups[index], width: 24, height: 36)
+                        }
+                    }
+                }
+            }
+            if !playing.isEmpty {
+                // Spare room: recents that have no playing pair, so the widget never looks empty.
+                let rest = Array(groups.dropFirst(playing.count).prefix(max(0, 5 - playing.count)))
+                if !rest.isEmpty {
+                    Rectangle().fill(VPal.track).frame(height: 1)
+                    VLabel(text: "Recently watched", color: VPal.plexRecent)
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(rest) { group in
+                            recentRow(group, width: 36, height: 54)
                         }
                     }
                 }

@@ -155,12 +155,21 @@ struct VHeader: View {
 
 struct VFoot: View {
     let date: Date
+    var showsAge = false
 
     var body: some View {
-        Text(Format.updated(date))
-            .font(.system(size: 10, weight: .medium, design: .rounded))
-            .foregroundStyle(VPal.faint)
-            .frame(maxWidth: .infinity)
+        ZStack(alignment: .leading) {
+            Text(Format.updated(date))
+                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .foregroundStyle(VPal.faint)
+                .frame(maxWidth: .infinity)
+            if showsAge {
+                // System-driven relative date: keeps counting without a timeline reload.
+                Text("\(date, style: .relative) ago")
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .foregroundStyle(VPal.faint)
+            }
+        }
     }
 }
 
@@ -414,8 +423,10 @@ struct ABSDenseView: View {
 
     var body: some View {
         let audio = entry.feed?.audiobooks
-        let book = audio?.reading?.first
-        let recent = audio?.recent ?? []
+        let reading = audio?.reading ?? []
+        // Every active listener is shown. Recents shrink by two per active listener:
+        // 0 active → 7, 1 → 5, 2 → 3, 3 → 1, 4+ → 0.
+        let recent = Array((audio?.recent ?? []).prefix(max(0, 7 - 2 * reading.count)))
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let icon = bundledImage("header-icon", "png") {
@@ -427,23 +438,25 @@ struct ABSDenseView: View {
                 Spacer()
                 VRefresh()
             }
-            if let book {
-                HStack(spacing: 10) {
-                    SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5, size: 40)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(book.title)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        VBar(value: book.progress, tint: VPal.abs)
-                        Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(VPal.abs)
-                            .lineLimit(1)
+            if reading.isEmpty {
+                VEmpty(text: "Nothing being read")
+            } else {
+                ForEach(Array(reading.enumerated()), id: \.offset) { _, book in
+                    HStack(spacing: 10) {
+                        SquareArt(image: remoteImage(book.coverPath, in: entry.images), radius: 5, size: 40)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(book.title)
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            VBar(value: book.progress, tint: VPal.abs)
+                            Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(VPal.abs)
+                                .lineLimit(1)
+                        }
                     }
                 }
-            } else {
-                VEmpty(text: "Nothing being read")
             }
             Rectangle().fill(VPal.track).frame(height: 1)
             VLabel(text: "Recent", color: VPal.abs)
@@ -465,7 +478,7 @@ struct ABSDenseView: View {
                 }
             }
             Spacer(minLength: 0)
-            VFoot(date: entry.date)
+            VFoot(date: entry.date, showsAge: true)
         }
     }
 }
@@ -613,8 +626,8 @@ struct PlexDenseView: View {
 
     var body: some View {
         let plex = entry.feed?.plex
-        let now = plex?.nowPlaying?.first
-        let groups = Array(groupRecentPlex(plex?.recent ?? []).prefix(5))
+        let playing = plex?.nowPlaying ?? []
+        let groups = groupRecentPlex(plex?.recent ?? [])
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let logo = bundledImage("plex-logo", "webp") {
@@ -626,44 +639,56 @@ struct PlexDenseView: View {
                 Spacer()
                 VRefresh()
             }
-            if let now {
-                HStack(spacing: 10) {
-                    VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(now.title)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(VPal.plex)
-                            .lineLimit(1)
+            if playing.isEmpty {
+                VEmpty(text: "Nothing playing")
+                Rectangle().fill(VPal.track).frame(height: 1)
+                VLabel(text: "Recently watched", color: VPal.plexRecent)
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(Array(groups.prefix(7))) { group in
+                        recentRow(group)
                     }
                 }
             } else {
-                VEmpty(text: "Nothing playing")
-            }
-            Rectangle().fill(VPal.track).frame(height: 1)
-            VLabel(text: "Recently watched", color: VPal.plexRecent)
-            VStack(alignment: .leading, spacing: 3) {
-                ForEach(groups) { group in
-                    HStack(spacing: 8) {
-                        VArt(image: remoteImage(group.poster, in: entry.images), width: 24, height: 36, radius: 5)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(group.title)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                            Text(group.detail)
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundStyle(VPal.sub)
-                                .lineLimit(1)
+                // One recent entry per currently-playing item, paired 1:1.
+                ForEach(Array(playing.enumerated()), id: \.offset) { index, now in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 10) {
+                            VArt(image: remoteImage(now.posterPath, in: entry.images), width: 40, height: 60, radius: 6)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(now.title)
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Text([now.user, now.progress].compactMap { $0 }.joined(separator: " · "))
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(VPal.plex)
+                                    .lineLimit(1)
+                            }
+                        }
+                        if index < groups.count {
+                            recentRow(groups[index])
                         }
                     }
                 }
             }
             Spacer(minLength: 0)
             VFoot(date: entry.date)
+        }
+    }
+
+    private func recentRow(_ group: PlexGroup) -> some View {
+        HStack(spacing: 8) {
+            VArt(image: remoteImage(group.poster, in: entry.images), width: 24, height: 36, radius: 5)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(group.title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(group.detail)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+            }
         }
     }
 }
@@ -761,10 +786,12 @@ struct PlexTextView: View {
 
 // MARK: - Widget registration helpers
 
-func absVariant<V: View>(kind: String, name: String, content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
+func absVariant<V: View>(kind: String, name: String,
+                        inset: EdgeInsets = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+                        content: @escaping (FeedEntry) -> V) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
         content(entry)
-            .padding(16)
+            .padding(inset)
             .containerBackground(VPal.absBG, for: .widget)
     }
     .configurationDisplayName(name)
@@ -800,7 +827,8 @@ struct ABSGridWidget: Widget {
 struct ABSDenseWidget: Widget {
     let kind = "ABSDenseWidget"
     var body: some WidgetConfiguration {
-        absVariant(kind: kind, name: "Audiobookshelf · Dense") { ABSDenseView(entry: $0) }
+        absVariant(kind: kind, name: "Audiobookshelf · Dense",
+                   inset: EdgeInsets(top: 12, leading: 8, bottom: 10, trailing: 6)) { ABSDenseView(entry: $0) }
     }
 }
 

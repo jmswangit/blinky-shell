@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.18",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.18/BlinkyShell-unsigned.ipa",
+          "size": 1889192,
+          "minOSVersion": "17.0",
+          "sha256": "80e4a15864518721ef6c7f6313f37f90865737333677ce6c1e12afada7cedff4",
+          "localizedDescription": "Removed the ABS Grid, ABS Split, Plex Poster Hero and Plex Grid widgets."
+        },
+        {
           "version": "1.1.17",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.17/BlinkyShell-unsigned.ipa",

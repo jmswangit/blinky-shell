@@ -53,6 +53,7 @@ struct PlexItem: Decodable {
     let user: String?
     let progress: String?
     let posterPath: String?
+    let watchedAt: Double?
 }
 
 struct LoadedFeed {

@@ -387,7 +387,7 @@ struct ABSDenseView: View {
     var body: some View {
         let audio = entry.feed?.audiobooks
         let book = audio?.reading?.first
-        let recent = Array((audio?.recent ?? []).prefix(5))
+        let recent = audio?.recent ?? []
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let icon = bundledImage("header-icon", "png") {
@@ -420,11 +420,11 @@ struct ABSDenseView: View {
             }
             Rectangle().fill(VPal.track).frame(height: 1)
             VLabel(text: "Recent", color: VPal.abs)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 8) {
                         SquareArt(image: remoteImage(item.coverPath, in: entry.images), radius: 4)
-                            .frame(width: 22)
+                            .frame(width: 24)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title)
                                 .font(.system(size: 11, weight: .semibold))
@@ -511,47 +511,65 @@ func episodeLabel(_ n: (Int, Int)) -> String {
     String(format: "S%02dE%02d", n.0, n.1)
 }
 
+struct PlexBucket {
+    let show: String
+    let user: String
+    let isEpisode: Bool
+    let first: PlexItem
+    var count: Int
+    var low: (Int, Int)?
+    var high: (Int, Int)?
+    var oldest: Double?
+}
+
+/// True when two watch times are within two hours of each other.
+func withinTwoHours(_ a: Double?, _ b: Double?) -> Bool {
+    guard let a, let b else { return false }
+    return abs(a - b) <= 7200
+}
+
+/// Episodes of the same show by the same user merge only when watched within
+/// two hours of each other. Movies and unrelated items stay separate.
 func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
-    var order: [String] = []
-    var counts: [String: Int] = [:]
-    var first: [String: PlexItem] = [:]
-    var shows: [String: String] = [:]
-    var lowest: [String: (Int, Int)] = [:]
-    var highest: [String: (Int, Int)] = [:]
+    var buckets: [PlexBucket] = []
     for item in items {
         let sub = item.subtitle ?? ""
+        let user = vName(item.user ?? "")
         var show = item.title
         var isEpisode = false
         if let r = sub.range(of: " - S", options: .backwards) {
             show = String(sub[..<r.lowerBound])
             isEpisode = true
         }
-        let user = vName(item.user ?? "")
-        let key = (isEpisode ? "show|" + show : "single|" + item.title) + "|" + user
-        if counts[key] == nil {
-            order.append(key)
-            first[key] = item
-            shows[key] = show
-        }
-        counts[key, default: 0] += 1
-        if let n = episodeNumbers(sub) {
-            if let lo = lowest[key], lo <= n { } else { lowest[key] = n }
-            if let hi = highest[key], hi >= n { } else { highest[key] = n }
+        let number = episodeNumbers(sub)
+        let target = isEpisode ? buckets.firstIndex(where: { b in
+            b.isEpisode && b.show == show && b.user == user && withinTwoHours(b.oldest, item.watchedAt)
+        }) : nil
+        if let idx = target {
+            var b = buckets[idx]
+            b.count += 1
+            if let n = number {
+                if b.low == nil || n < b.low! { b.low = n }
+                if b.high == nil || n > b.high! { b.high = n }
+            }
+            if let t = item.watchedAt { b.oldest = min(b.oldest ?? t, t) }
+            buckets[idx] = b
+        } else {
+            buckets.append(PlexBucket(show: show, user: user, isEpisode: isEpisode, first: item,
+                                      count: 1, low: number, high: number, oldest: item.watchedAt))
         }
     }
-    return order.map { key in
-        let item = first[key]!
-        let count = counts[key] ?? 1
-        let user = vName(item.user ?? "")
-        if count == 1 {
-            let detail = [user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-            return PlexGroup(id: key, title: item.title, detail: detail, poster: item.posterPath)
+    return buckets.enumerated().map { idx, b in
+        let item = b.first
+        if b.count == 1 {
+            let detail = [b.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            return PlexGroup(id: "\(idx)", title: item.title, detail: detail, poster: item.posterPath)
         }
-        var detail = "\(user) · \(count) episodes"
-        if let lo = lowest[key], let hi = highest[key] {
+        var detail = "\(b.user) · \(b.count) episodes"
+        if let lo = b.low, let hi = b.high {
             detail += " · \(episodeLabel(lo)) – \(episodeLabel(hi))"
         }
-        return PlexGroup(id: key, title: shows[key] ?? item.title, detail: detail, poster: item.posterPath)
+        return PlexGroup(id: "\(idx)", title: b.show, detail: detail, poster: item.posterPath)
     }
 }
 

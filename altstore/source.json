@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.22",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.22/BlinkyShell-unsigned.ipa",
+          "size": 1897701,
+          "minOSVersion": "17.0",
+          "sha256": "ed802304a50380a0570fc5c8c6109b7410f04a41bc9f683e0773fa25524a249a",
+          "localizedDescription": "Centred the ABS Hero text beside the cover and filled Plex Dense with spare recents."
+        },
+        {
           "version": "1.1.21",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.21/BlinkyShell-unsigned.ipa",

@@ -500,29 +500,44 @@ struct PlexGroup: Identifiable {
     let poster: String?
 }
 
+/// Parses "S1E3" (or "S01E03") from an episode subtitle.
+func episodeNumbers(_ text: String) -> (Int, Int)? {
+    guard let match = text.firstMatch(of: /S(\d+)E(\d+)/),
+          let season = Int(match.1), let episode = Int(match.2) else { return nil }
+    return (season, episode)
+}
+
+func episodeLabel(_ n: (Int, Int)) -> String {
+    String(format: "S%02dE%02d", n.0, n.1)
+}
+
 func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
     var order: [String] = []
     var counts: [String: Int] = [:]
     var first: [String: PlexItem] = [:]
     var shows: [String: String] = [:]
-    var latest: [String: String] = [:]
+    var lowest: [String: (Int, Int)] = [:]
+    var highest: [String: (Int, Int)] = [:]
     for item in items {
         let sub = item.subtitle ?? ""
         var show = item.title
-        var episode: String? = nil
+        var isEpisode = false
         if let r = sub.range(of: " - S", options: .backwards) {
             show = String(sub[..<r.lowerBound])
-            episode = String(sub[r.lowerBound...]).replacingOccurrences(of: " - ", with: "")
+            isEpisode = true
         }
         let user = vName(item.user ?? "")
-        let key = (episode == nil ? "single|" + item.title : "show|" + show) + "|" + user
+        let key = (isEpisode ? "show|" + show : "single|" + item.title) + "|" + user
         if counts[key] == nil {
             order.append(key)
             first[key] = item
             shows[key] = show
-            latest[key] = episode ?? sub
         }
         counts[key, default: 0] += 1
+        if let n = episodeNumbers(sub) {
+            if let lo = lowest[key], lo <= n { } else { lowest[key] = n }
+            if let hi = highest[key], hi >= n { } else { highest[key] = n }
+        }
     }
     return order.map { key in
         let item = first[key]!
@@ -532,7 +547,10 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
             let detail = [user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             return PlexGroup(id: key, title: item.title, detail: detail, poster: item.posterPath)
         }
-        let detail = "\(user) · \(count) episodes · latest \(latest[key] ?? "")"
+        var detail = "\(user) · \(count) episodes"
+        if let lo = lowest[key], let hi = highest[key] {
+            detail += " · \(episodeLabel(lo)) – \(episodeLabel(hi))"
+        }
         return PlexGroup(id: key, title: shows[key] ?? item.title, detail: detail, poster: item.posterPath)
     }
 }

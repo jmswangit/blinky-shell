@@ -3,10 +3,6 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// The server renders on a 1000 x 1000 canvas. These views use the same
-// coordinates and sizes, scaled to the widget, so the layout matches the
-// existing images.
-
 extension Color {
     init(hex: String) {
         let value = UInt64(hex, radix: 16) ?? 0
@@ -18,12 +14,22 @@ extension Color {
     }
 }
 
-/// Rough line count for wrapped text, used to stack rows the way the canvas did.
-func estimatedLines(_ text: String, fontSize: CGFloat, maxWidth: CGFloat, maxLines: Int) -> Int {
-    let charWidth = fontSize * 0.55
-    let perLine = max(1, Int(maxWidth / charWidth))
-    let lines = Int((Double(text.count) / Double(perLine)).rounded(.up))
-    return min(maxLines, max(1, lines))
+enum Palette {
+    static let audiobookAccent = Color(hex: "8f9bff")
+    static let plexAccent = Color(hex: "f0b43c")
+    static let plexRecentAccent = Color(hex: "d9822b")
+    static let track = Color.white.opacity(0.12)
+    static let subtle = Color.white.opacity(0.62)
+    static let faint = Color.white.opacity(0.42)
+
+    static let audiobookBackground = LinearGradient(
+        colors: [Color(hex: "262850"), Color(hex: "141427")],
+        startPoint: .top, endPoint: .bottom
+    )
+    static let plexBackground = LinearGradient(
+        colors: [Color(hex: "2a2a2e"), Color(hex: "121214")],
+        startPoint: .top, endPoint: .bottom
+    )
 }
 
 func bundledImage(_ name: String, _ ext: String) -> UIImage? {
@@ -37,35 +43,90 @@ func remoteImage(_ path: String?, in images: [String: Data]) -> UIImage? {
     return UIImage(data: data)
 }
 
-/// Places a view at canvas coordinates (x, y), scaled by `s`.
-struct Placed<Content: View>: View {
-    let x: CGFloat
-    let y: CGFloat
-    let s: CGFloat
-    @ViewBuilder let content: () -> Content
+// MARK: - Shared pieces
 
-    var body: some View {
-        content().offset(x: x * s, y: y * s)
-    }
-}
-
-struct PosterBox: View {
+struct Artwork: View {
     let image: UIImage?
     let width: CGFloat
     let height: CGFloat
-    let fill: Color
-    let s: CGFloat
+    var corner: CGFloat = 8
 
     var body: some View {
         Group {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Rectangle().fill(fill)
+                Rectangle()
+                    .fill(Color.white.opacity(0.08))
+                    .overlay(Image(systemName: "photo").foregroundStyle(Palette.faint))
             }
         }
-        .frame(width: width * s, height: height * s)
-        .clipped()
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+        .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
+    }
+}
+
+struct ProgressBar: View {
+    let value: Double
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.track)
+                Capsule()
+                    .fill(tint)
+                    .frame(width: max(6, geo.size.width * CGFloat(min(1, max(0, value)))))
+            }
+        }
+        .frame(height: 5)
+    }
+}
+
+struct SectionLabel: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .tracking(1.4)
+            .foregroundStyle(color)
+    }
+}
+
+struct RefreshButton: View {
+    var body: some View {
+        Button(intent: RefreshWidgetsIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.8))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(Color.white.opacity(0.1)))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct UpdatedFooter: View {
+    let date: Date
+
+    var body: some View {
+        Text(Format.updated(date))
+            .font(.system(size: 11, weight: .medium, design: .rounded))
+            .foregroundStyle(Palette.faint)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+struct EmptyLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 14, weight: .medium, design: .rounded))
+            .foregroundStyle(Palette.subtle)
     }
 }
 
@@ -75,173 +136,111 @@ struct AudiobookshelfView: View {
     let entry: FeedEntry
 
     var body: some View {
-        GeometryReader { geo in
-            let s = geo.size.width / 1000
-            ZStack(alignment: .topLeading) {
-                if let audio = entry.feed?.audiobooks {
-                    AudiobookshelfCanvas(audio: audio, images: entry.images, date: entry.date, s: s)
-                } else {
-                    Placed(x: 34, y: 40, s: s) {
-                        Text("Offline").font(.system(size: 36 * s, weight: .semibold))
-                            .foregroundColor(Color(hex: "8888aa"))
+        let audio = entry.feed?.audiobooks
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                if let icon = bundledImage("header-icon", "png") {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 30, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                Text("Audiobooks")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.audiobookAccent)
+                Spacer()
+                RefreshButton()
+            }
+
+            if let audio {
+                let reading = audio.reading ?? []
+                let recent = Array((audio.recent ?? []).prefix(3))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "Currently reading", color: Palette.audiobookAccent)
+                    if let first = reading.first {
+                        ReadingCard(item: first, image: remoteImage(first.coverPath, in: entry.images))
+                    } else {
+                        EmptyLine(text: "Nothing being read")
                     }
                 }
-                Placed(x: 900, y: 30, s: s) { RefreshButton(s: s) }
+
+                Rectangle().fill(Palette.track).frame(height: 1)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "Recent sessions", color: Palette.audiobookAccent)
+                    if recent.isEmpty {
+                        EmptyLine(text: "No recent sessions")
+                    }
+                    ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
+                        RecentRow(item: item, image: remoteImage(item.coverPath, in: entry.images))
+                    }
+                }
+            } else {
+                EmptyLine(text: "Offline")
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+
+            Spacer(minLength: 0)
+            UpdatedFooter(date: entry.date)
+        }
+        .padding(18)
+    }
+}
+
+struct ReadingCard: View {
+    let item: ReadingItem
+    let image: UIImage?
+
+    var body: some View {
+        let pct = Int(item.progress * 100)
+        let left = Format.duration(item.remainingSeconds ?? 0)
+
+        HStack(alignment: .top, spacing: 14) {
+            Artwork(image: image, width: 74, height: 110, corner: 10)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                Text(item.author ?? "Unknown author")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Palette.subtle)
+                    .lineLimit(1)
+                Spacer(minLength: 6)
+                ProgressBar(value: item.progress, tint: Palette.audiobookAccent)
+                HStack {
+                    Text(item.user)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Palette.audiobookAccent)
+                    Spacer()
+                    Text("\(pct)% · \(left) left")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Palette.faint)
+                }
+            }
         }
     }
 }
 
-struct AudiobookshelfCanvas: View {
-    let audio: AudiobookFeed
-    let images: [String: Data]
-    let date: Date
-    let s: CGFloat
+struct RecentRow: View {
+    let item: RecentItem
+    let image: UIImage?
 
     var body: some View {
-        let header = bundledImage("header-icon", "png")
-        let readers = Array((audio.reading ?? []).prefix(5))
-        let recent = audio.recent ?? []
-
-        // Header
-        Placed(x: 34, y: 34, s: s) {
-            PosterBox(image: header, width: 70, height: 70, fill: Color(hex: "2a2a4e"), s: s)
-        }
-        Placed(x: 124, y: 46, s: s) {
-            Text("Audiobooks").font(.system(size: 38 * s, weight: .bold))
-                .foregroundColor(Color(hex: "7c8aff"))
-        }
-
-        // Column labels
-        Placed(x: 34, y: 128, s: s) {
-            Text("CURRENTLY READING").font(.system(size: 26 * s, weight: .bold))
-                .foregroundColor(Color(hex: "7c8aff"))
-        }
-        Placed(x: 520, y: 128, s: s) {
-            Text("RECENT SESSIONS").font(.system(size: 26 * s, weight: .bold))
-                .foregroundColor(Color(hex: "7c8aff"))
-        }
-
-        // Left: currently reading
-        let textX: CGFloat = 34 + 92 + 14
-        let textMax: CGFloat = 520 - textX - 12
-        let readingRows = readingLayout(readers: readers, textMax: textMax)
-        ForEach(Array(readingRows.enumerated()), id: \.offset) { _, row in
-            let item = row.item
-            let pct = Int(item.progress * 100)
-            let remaining = (item.remainingSeconds ?? 0)
-
-            Placed(x: 34, y: row.y, s: s) {
-                PosterBox(image: remoteImage(item.coverPath, in: images), width: 92, height: 92,
-                          fill: Color(hex: "2a2a4e"), s: s)
-            }
-            // Progress bar under the cover
-            Placed(x: 34, y: row.y + 100, s: s) {
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color(hex: "2a2a4e")).frame(width: 92 * s, height: 8 * s)
-                    Capsule().fill(Color(hex: "7cb8ff"))
-                        .frame(width: max(8 * s, 92 * s * CGFloat(min(1, max(0, item.progress)))), height: 8 * s)
-                }
-            }
-            Placed(x: textX, y: row.y, s: s) {
-                Text(item.user).font(.system(size: 22 * s, weight: .medium))
-                    .foregroundColor(Color(hex: "7c8aff"))
-            }
-            Placed(x: textX, y: row.y + 30, s: s) {
-                Text(item.title).font(.system(size: 27 * s, weight: .bold))
-                    .foregroundColor(.white)
-                    .lineLimit(row.titleLines)
-                    .frame(width: textMax * s, alignment: .leading)
-            }
-            Placed(x: textX, y: row.authorY, s: s) {
-                Text("by \(item.author ?? "Unknown")").font(.system(size: 20 * s))
-                    .foregroundColor(Color(hex: "aaaacc"))
+        HStack(spacing: 12) {
+            Artwork(image: image, width: 36, height: 36, corner: 7)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
                     .lineLimit(1)
-                    .frame(width: textMax * s, alignment: .leading)
-            }
-            Placed(x: textX, y: row.authorY + 26, s: s) {
-                Text("\(pct)% · \(Format.duration(remaining)) left · \(Format.timeAgo(item.lastUpdate))")
-                    .font(.system(size: 18 * s))
-                    .foregroundColor(Color(hex: "8888aa"))
+                Text("\(item.user) · \(Int(item.progress * 100))% · \(Format.timeAgo(item.updatedAt))")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.subtle)
                     .lineLimit(1)
-                    .frame(width: textMax * s, alignment: .leading)
             }
         }
-
-        // Right: recent sessions
-        let rTextX: CGFloat = 520 + 56 + 14
-        let rTextMax: CGFloat = 1000 - rTextX - 10
-        let recentRows = recentLayout(items: recent)
-        ForEach(Array(recentRows.enumerated()), id: \.offset) { _, row in
-            let item = row.item
-            Placed(x: 520, y: row.y, s: s) {
-                PosterBox(image: remoteImage(item.coverPath, in: images), width: 56, height: 56,
-                          fill: Color(hex: "2a2a4e"), s: s)
-            }
-            Placed(x: rTextX, y: row.y, s: s) {
-                Text(item.title).font(.system(size: 24 * s))
-                    .foregroundColor(.white)
-                    .lineLimit(row.titleLines)
-                    .frame(width: rTextMax * s, alignment: .leading)
-            }
-            Placed(x: rTextX, y: row.y + CGFloat(row.titleLines) * 30 + 4, s: s) {
-                Text("\(item.user) • \(Int(item.progress * 100))% • \(Format.timeAgo(item.updatedAt))")
-                    .font(.system(size: 20 * s))
-                    .foregroundColor(Color(hex: "8888aa"))
-                    .lineLimit(1)
-                    .frame(width: rTextMax * s, alignment: .leading)
-            }
-        }
-
-        // Footer
-        Placed(x: 0, y: 940, s: s) {
-            Text(Format.updated(date))
-                .font(.system(size: 20 * s))
-                .foregroundColor(Color(hex: "555577"))
-                .frame(width: 1000 * s)
-                .multilineTextAlignment(.center)
-        }
-    }
-
-    private struct ReadingRow {
-        let item: ReadingItem
-        let y: CGFloat
-        let titleLines: Int
-        let authorY: CGFloat
-    }
-
-    private func readingLayout(readers: [ReadingItem], textMax: CGFloat) -> [ReadingRow] {
-        var rows: [ReadingRow] = []
-        var y: CGFloat = 170
-        for item in readers {
-            let lines = estimatedLines(item.title, fontSize: 27, maxWidth: textMax, maxLines: 2)
-            let titleH = CGFloat(lines) * 34
-            let rowH = 30 + titleH + 6 + 26 + 22 + 14
-            if y + rowH > 960 { break }
-            rows.append(ReadingRow(item: item, y: y, titleLines: lines, authorY: y + 30 + titleH + 6))
-            y += rowH
-        }
-        return rows
-    }
-
-    private struct RecentRow {
-        let item: RecentItem
-        let y: CGFloat
-        let titleLines: Int
-    }
-
-    private func recentLayout(items: [RecentItem]) -> [RecentRow] {
-        var rows: [RecentRow] = []
-        var y: CGFloat = 170
-        let maxWidth: CGFloat = 1000 - (520 + 56 + 14) - 10
-        for item in items.prefix(7) {
-            if y + 104 > 960 { break }
-            let lines = estimatedLines(item.title, fontSize: 24, maxWidth: maxWidth, maxLines: 2)
-            rows.append(RecentRow(item: item, y: y, titleLines: lines))
-            y += 104
-        }
-        return rows
     }
 }
 
@@ -251,143 +250,106 @@ struct PlexView: View {
     let entry: FeedEntry
 
     var body: some View {
-        GeometryReader { geo in
-            let s = geo.size.width / 1000
-            ZStack(alignment: .topLeading) {
-                if let plex = entry.feed?.plex {
-                    PlexCanvas(plex: plex, images: entry.images, date: entry.date, s: s)
-                } else {
-                    Placed(x: 40, y: 230, s: s) {
-                        Text("Offline").font(.system(size: 36 * s, weight: .semibold))
-                            .foregroundColor(Color(hex: "888888"))
+        let plex = entry.feed?.plex
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                if let logo = bundledImage("plex-logo", "webp") {
+                    Image(uiImage: logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 30, height: 30)
+                }
+                Text("Plex")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.plexAccent)
+                Spacer()
+                RefreshButton()
+            }
+
+            if let plex {
+                let playing = plex.nowPlaying ?? []
+                let recent = Array((plex.recent ?? []).prefix(3))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "Now playing", color: Palette.plexAccent)
+                    if let first = playing.first {
+                        PlexNowPlayingRow(item: first, image: remoteImage(first.posterPath, in: entry.images))
+                        if playing.count > 1 {
+                            Text("+\(playing.count - 1) more")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Palette.faint)
+                        }
+                    } else {
+                        EmptyLine(text: "Nothing playing")
                     }
                 }
-                Placed(x: 900, y: 30, s: s) { RefreshButton(s: s) }
+
+                Rectangle().fill(Palette.track).frame(height: 1)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "Recently watched", color: Palette.plexRecentAccent)
+                    if recent.isEmpty {
+                        EmptyLine(text: "No history")
+                    }
+                    ForEach(Array(recent.enumerated()), id: \.offset) { _, item in
+                        PlexRecentRow(item: item, image: remoteImage(item.posterPath, in: entry.images))
+                    }
+                }
+            } else {
+                EmptyLine(text: "Offline")
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+
+            Spacer(minLength: 0)
+            UpdatedFooter(date: entry.date)
         }
+        .padding(18)
     }
 }
 
-struct PlexCanvas: View {
-    let plex: PlexFeed
-    let images: [String: Data]
-    let date: Date
-    let s: CGFloat
+struct PlexNowPlayingRow: View {
+    let item: PlexItem
+    let image: UIImage?
 
     var body: some View {
-        let playing = Array((plex.nowPlaying ?? []).prefix(4))
-        let recent = Array((plex.recent ?? []).prefix(10))
-        let layout = PlexLayout(playingCount: playing.count, recentCount: recent.count)
-
-        // Logo
-        if let logo = bundledImage("plex-logo", "webp") {
-            Placed(x: 40, y: 40, s: s) {
-                Image(uiImage: logo).resizable().scaledToFit()
-                    .frame(width: 150 * s, height: 150 * s)
-            }
-        }
-
-        // Now playing heading
-        Placed(x: 40, y: 230, s: s) {
-            Text("NOW PLAYING").font(.system(size: 40 * s, weight: .bold))
-                .foregroundColor(Color(hex: "e5a00d"))
-        }
-        if playing.isEmpty {
-            Placed(x: 40, y: layout.nowPlayingStart, s: s) {
-                Text("Nothing playing").font(.system(size: 26 * s))
-                    .foregroundColor(Color(hex: "888888"))
-            }
-        }
-        ForEach(Array(playing.enumerated()), id: \.offset) { index, item in
-            row(item: item, y: layout.nowPlayingStart + CGFloat(index) * 104,
-                poster: (66, 96), nowPlaying: true)
-        }
-
-        // Divider
-        Placed(x: 40, y: layout.dividerY, s: s) {
-            Rectangle().fill(Color(hex: "333333")).frame(width: 920 * s, height: 2 * s)
-        }
-
-        // Recently watched heading
-        Placed(x: 40, y: layout.recentHeadingY, s: s) {
-            Text("RECENTLY WATCHED").font(.system(size: 40 * s, weight: .bold))
-                .foregroundColor(Color(hex: "cc7b19"))
-        }
-        if recent.isEmpty {
-            Placed(x: 40, y: layout.recentStart, s: s) {
-                Text("No history").font(.system(size: 26 * s))
-                    .foregroundColor(Color(hex: "888888"))
-            }
-        }
-        ForEach(Array(recent.prefix(layout.recentRows).enumerated()), id: \.offset) { index, item in
-            row(item: item, y: layout.recentStart + CGFloat(index) * 72,
-                poster: (46, 64), nowPlaying: false)
-        }
-
-        // Footer
-        Placed(x: 0, y: 940, s: s) {
-            Text(Format.updated(date))
-                .font(.system(size: 20 * s))
-                .foregroundColor(Color(hex: "888888"))
-                .frame(width: 1000 * s)
-                .multilineTextAlignment(.center)
-        }
-    }
-
-    @ViewBuilder
-    private func row(item: PlexItem, y: CGFloat, poster: (CGFloat, CGFloat), nowPlaying: Bool) -> some View {
-        let textX: CGFloat = 40 + poster.0 + 16
-        Placed(x: 40, y: y, s: s) {
-            PosterBox(image: remoteImage(item.posterPath, in: images), width: poster.0, height: poster.1,
-                      fill: Color(hex: "2a2a2e"), s: s)
-        }
-        if nowPlaying {
-            Placed(x: textX, y: y, s: s) {
-                Text(item.title).font(.system(size: 32 * s, weight: .semibold))
-                    .foregroundColor(.white).lineLimit(1)
-            }
-            if let subtitle = item.subtitle, !subtitle.isEmpty {
-                Placed(x: textX, y: y + 40, s: s) {
-                    Text(subtitle).font(.system(size: 23 * s))
-                        .foregroundColor(Color(hex: "bbbbbb")).lineLimit(1)
+        HStack(alignment: .center, spacing: 14) {
+            Artwork(image: image, width: 46, height: 68, corner: 8)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title)
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let subtitle = item.subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Palette.subtle)
+                        .lineLimit(1)
                 }
-            }
-            Placed(x: textX, y: y + 70, s: s) {
-                Text(item.user.map { "\($0) • \(item.progress ?? "")" } ?? (item.progress ?? ""))
-                    .font(.system(size: 21 * s))
-                    .foregroundColor(Color(hex: "e5a00d")).lineLimit(1)
-            }
-        } else {
-            Placed(x: textX, y: y, s: s) {
-                Text(item.title).font(.system(size: 26 * s))
-                    .foregroundColor(.white).lineLimit(1)
-            }
-            Placed(x: textX, y: y + 32, s: s) {
-                let userPart = item.user.map { "\($0) • " } ?? ""
-                Text("\(userPart)\(item.subtitle ?? "")")
-                    .font(.system(size: 22 * s))
-                    .foregroundColor(Color(hex: "bbbbbb")).lineLimit(1)
+                Text([item.user, item.progress].compactMap { $0 }.joined(separator: " · "))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.plexAccent)
+                    .lineLimit(1)
             }
         }
     }
 }
 
-/// Vertical positions for the Plex layout, following the canvas spacing.
-struct PlexLayout {
-    let nowPlayingStart: CGFloat = 284
-    let dividerY: CGFloat
-    let recentHeadingY: CGFloat
-    let recentStart: CGFloat
-    let recentRows: Int
+struct PlexRecentRow: View {
+    let item: PlexItem
+    let image: UIImage?
 
-    init(playingCount: Int, recentCount: Int) {
-        let playingHeight = CGFloat(max(1, playingCount)) * 104
-        // Matches the canvas: a single "Nothing playing" line takes 54pt, rows take 104pt each.
-        let afterPlaying = nowPlayingStart + (playingCount == 0 ? 54 : playingHeight)
-        dividerY = afterPlaying + 10
-        recentHeadingY = dividerY + 2 + 24
-        recentStart = recentHeadingY + 54
-        recentRows = max(0, min(recentCount, Int((940 - recentStart) / 72)))
+    var body: some View {
+        HStack(spacing: 12) {
+            Artwork(image: image, width: 28, height: 40, corner: 6)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text([item.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.subtle)
+                    .lineLimit(1)
+            }
+        }
     }
 }

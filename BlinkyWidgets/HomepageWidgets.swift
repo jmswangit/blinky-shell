@@ -40,7 +40,7 @@ struct AudiobookshelfWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             AudiobookshelfView(entry: entry)
-                .containerBackground(Color(hex: "1a1a2e"), for: .widget)
+                .containerBackground(Palette.audiobookBackground, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf")
         .description("What's being read and recent listening sessions.")
@@ -54,7 +54,7 @@ struct PlexWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
             PlexView(entry: entry)
-                .containerBackground(Color(hex: "1a1a1a"), for: .widget)
+                .containerBackground(Palette.plexBackground, for: .widget)
         }
         .configurationDisplayName("Plex")
         .description("Now playing and recently watched.")

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.12",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.12/BlinkyShell-unsigned.ipa",
+          "size": 1915915,
+          "minOSVersion": "17.0",
+          "sha256": "c70ef573310d455586a101f26bfe26b064bf8dca12266acf9a5de7f72a63cd4f",
+          "localizedDescription": "ABS Dense age label is minutes only, and reads 'just now' under a minute."
+        },
+        {
           "version": "1.1.11",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.11/BlinkyShell-unsigned.ipa",

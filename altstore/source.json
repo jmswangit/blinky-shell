@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.19",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.19/BlinkyShell-unsigned.ipa",
+          "size": 1889111,
+          "minOSVersion": "17.0",
+          "sha256": "15448abbff8e945dc44661ad5a5afcc7f90036bdbb8f0828b1402f8c756e21c0",
+          "localizedDescription": "Removed the footer age text from ABS and Plex Dense. The Updated time stays."
+        },
+        {
           "version": "1.1.18",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.18/BlinkyShell-unsigned.ipa",

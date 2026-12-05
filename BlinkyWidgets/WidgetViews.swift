@@ -31,10 +31,19 @@ func displayName(_ name: String) -> String {
     name.components(separatedBy: "@").first ?? name
 }
 
+/// Marks the bundle this code is compiled into. In the widget that is the extension;
+/// in the preview tests it is the test bundle. Bundle.main is the test host there.
+private final class BundleMarker {}
+
 func bundledImage(_ name: String, _ ext: String) -> UIImage? {
-    guard let url = Bundle.main.url(forResource: name, withExtension: ext),
-          let data = try? Data(contentsOf: url) else { return nil }
-    return UIImage(data: data)
+    for bundle in [Bundle.main, Bundle(for: BundleMarker.self)] {
+        if let url = bundle.url(forResource: name, withExtension: ext),
+           let data = try? Data(contentsOf: url),
+           let image = UIImage(data: data) {
+            return image
+        }
+    }
+    return nil
 }
 
 func remoteImage(_ path: String?, in images: [String: Data]) -> UIImage? {

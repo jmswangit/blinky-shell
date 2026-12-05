@@ -517,7 +517,7 @@ func episodeNumbers(_ text: String) -> (Int, Int)? {
 }
 
 func episodeLabel(_ n: (Int, Int)) -> String {
-    String(format: "S%02dE%02d", n.0, n.1)
+    "S\(n.0)E\(n.1)"
 }
 
 struct PlexBucket {

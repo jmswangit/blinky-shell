@@ -209,10 +209,10 @@
           "version": "1.2",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/softcover-1.2-quotefix/Softcover-unsigned.ipa",
-          "size": 26118368,
+          "size": 26122890,
           "minOSVersion": "18.5",
-          "sha256": "a5fa430a3d39a0234c534e0822ed9aea17031bfe615b7d771e4feb86ea7afecc",
-          "localizedDescription": "Quote widget samples the full journal; Book Details shows author credits only. Ad-hoc signed with Hardcover keychain entitlements so login and API key work after install."
+          "sha256": "3435de85992182960953c1a28880c25838a128e39b625e283d3ffa2f9dc25d6b",
+          "localizedDescription": "Quote widget samples the full journal; Book Details shows author credits only. Keychain access group is resolved on install, so Hardcover login and API key work after re-signing."
         }
       ],
       "appPermissions": {

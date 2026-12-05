@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.7",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.7/BlinkyShell-unsigned.ipa",
+          "size": 1909605,
+          "minOSVersion": "17.0",
+          "sha256": "9406f307265a254f6998ada5390b94005cde2c6c78e918a4b362f5fa6fcb3fd1",
+          "localizedDescription": "ABS Dense covers fixed so every row shows its artwork. Plex combined episodes show the latest watch time."
+        },
+        {
           "version": "1.1.6",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.6/BlinkyShell-unsigned.ipa",

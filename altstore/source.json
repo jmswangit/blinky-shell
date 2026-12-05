@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.8",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.8/BlinkyShell-unsigned.ipa",
+          "size": 1909511,
+          "minOSVersion": "17.0",
+          "sha256": "cb95aa47ba66c3e1db5d3985ab093576bf92c367e51897a2ec0843731c01c783",
+          "localizedDescription": "Plex combined episode ranges show as S1E1 – S1E3. Includes the ABS Dense cover fix and Plex latest watch time."
+        },
+        {
           "version": "1.1.7",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.7/BlinkyShell-unsigned.ipa",

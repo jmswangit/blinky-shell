@@ -50,8 +50,10 @@ final class WidgetPreviewTests: XCTestCase {
         for active in [1, 3, 6, 0] {
             let absEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: active, playing: 0), images: images)
             try render("abs-spec-\(active)", SpecABSView(entry: absEntry).padding(SpecMetrics.insets), background: absBG)
-            let plexEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 0, playing: active), images: images)
-            try render("plex-spec-\(active)", SpecPlexView(entry: plexEntry).padding(SpecMetrics.insets), background: plexBG)
+        }
+        for playing in [1, 4, 6, 0] {
+            let plexEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 0, playing: playing), images: images)
+            try render("plex-spec-\(playing)", SpecPlexView(entry: plexEntry).padding(SpecMetrics.insets), background: plexBG)
         }
         let accentedAbs = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 3, playing: 0), images: images)
         try render("abs-spec-3-accented",

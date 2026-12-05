@@ -487,8 +487,9 @@ struct PlexDenseView: View {
                 }
             }
             if !playing.isEmpty {
-                // Spare room: recents that have no playing pair, so the widget never looks empty.
-                let rest = Array(groups.dropFirst(playing.count).prefix(max(0, 5 - playing.count)))
+                // Spare room: recents that have no playing pair. Capped at three recent rows in
+                // total so the playing pair, this block and the footer all fit the 382 pt widget height.
+                let rest = Array(groups.dropFirst(playing.count).prefix(max(0, 3 - playing.count)))
                 if !rest.isEmpty {
                     Rectangle().fill(VPal.track).frame(height: 1)
                     VLabel(text: "Recently watched", color: VPal.plexRecent)

@@ -418,6 +418,13 @@ struct ABSSplitView: View {
 }
 
 /// Dense: the Plex Dense layout for Audiobookshelf. Square covers only.
+/// "Nm ago" for a reading session that isn't live at refresh time; nil while it is.
+func staleReadingAgo(_ lastUpdate: Double?, at date: Date) -> String? {
+    guard let lastUpdate else { return nil }
+    let ageMs = date.timeIntervalSince1970 * 1000 - lastUpdate
+    return ageMs > 5 * 60_000 ? Format.timeAgo(lastUpdate) : nil
+}
+
 struct ABSDenseView: View {
     let entry: FeedEntry
 
@@ -450,7 +457,12 @@ struct ABSDenseView: View {
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             VBar(value: book.progress, tint: VPal.abs)
-                            Text("\(vName(book.user)) · \(Int(book.progress * 100))% · \(Format.duration(book.remainingSeconds ?? 0)) left")
+                            Text([
+                                vName(book.user),
+                                "\(Int(book.progress * 100))%",
+                                "\(Format.duration(book.remainingSeconds ?? 0)) left",
+                                staleReadingAgo(book.lastUpdate, at: entry.date),
+                            ].compactMap { $0 }.joined(separator: " · "))
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(VPal.abs)
                                 .lineLimit(1)

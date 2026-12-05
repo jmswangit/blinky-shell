@@ -9,6 +9,8 @@ struct HomepageWidgets: WidgetBundle {
         ABSHeroWidget()
         ABSDenseWidget()
         PlexDenseWidget()
+        ABSLayoutWidget()
+        PlexLayoutWidget()
     }
 }
 

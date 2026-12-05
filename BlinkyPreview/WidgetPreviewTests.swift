@@ -36,13 +36,31 @@ final class WidgetPreviewTests: XCTestCase {
         try render("abs-hero", ABSHeroView(entry: entry).padding(WidgetInsets.content), background: absBG)
         try render("abs-dense", ABSDenseView(entry: entry).padding(WidgetInsets.content), background: absBG)
         try render("plex-dense", PlexDenseView(entry: entry).padding(WidgetInsets.content), background: plexBG)
-        // Accented rendering (home screen tint). Hero and Plex layouts are pending a design pass.
+        // Accented rendering (home screen tint).
         try render("abs-dense-accented",
                    ABSDenseView(entry: entry).padding(WidgetInsets.content)
                        .environment(\.widgetRenderingMode, .accented),
                    background: absBG)
         try render("plex-dense-accented",
                    PlexDenseView(entry: entry).padding(WidgetInsets.content)
+                       .environment(\.widgetRenderingMode, .accented),
+                   background: plexBG)
+
+        // Approved spec layouts. ABS: 1, 3, 6, 0 active. Plex: 1, 4, 6, 0 playing. Each with 5 recents.
+        for active in [1, 3, 6, 0] {
+            let absEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: active, playing: 0), images: images)
+            try render("abs-spec-\(active)", SpecABSView(entry: absEntry).padding(SpecMetrics.insets), background: absBG)
+            let plexEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 0, playing: active), images: images)
+            try render("plex-spec-\(active)", SpecPlexView(entry: plexEntry).padding(SpecMetrics.insets), background: plexBG)
+        }
+        let accentedAbs = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 3, playing: 0), images: images)
+        try render("abs-spec-3-accented",
+                   SpecABSView(entry: accentedAbs).padding(SpecMetrics.insets)
+                       .environment(\.widgetRenderingMode, .accented),
+                   background: absBG)
+        let accentedPlex = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: 0, playing: 4), images: images)
+        try render("plex-spec-4-accented",
+                   SpecPlexView(entry: accentedPlex).padding(SpecMetrics.insets)
                        .environment(\.widgetRenderingMode, .accented),
                    background: plexBG)
     }
@@ -68,6 +86,54 @@ final class WidgetPreviewTests: XCTestCase {
             ctx.fill(CGRect(x: size.width * 0.12, y: size.height * 0.2, width: size.width * 0.76, height: size.height * 0.08))
         }
         return image.pngData() ?? Data()
+    }
+
+    /// Spec fixtures: fake names only. Times are relative to now so the ages read minutes.
+    /// `reading` active listeners, `playing` active watchers, always 5 recents.
+    private func makeSpecFeed(reading: Int, playing: Int) throws -> FeedData {
+        let nowMs = Date().timeIntervalSince1970 * 1000
+        let nowSec = nowMs / 1000
+        let users = ["Alice", "Bob", "Carol", "Dan"]
+        let titles = ["The Sample Harbor", "Quiet Circuits", "Paper Lanterns", "Northern Atlas",
+                      "Glass Orchard", "Tidewater Notes", "Velvet Engines", "Little Meridian"]
+
+        let readingJSON: [[String: Any]] = (0..<reading).map { i in
+            ["user": users[i % users.count], "title": titles[i % titles.count], "author": "Sample Author",
+             "progress": 0.15 + Double(i) * 0.12, "remainingSeconds": 3600.0 + Double(i) * 900,
+             "lastUpdate": nowMs - Double(i + 1) * 240_000, "coverPath": "/cover/sample-\(i % 12)"]
+        }
+        let recentJSON: [[String: Any]] = (0..<5).map { i in
+            ["user": users[(i + 1) % users.count], "title": titles[(i + 3) % titles.count],
+             "progress": Double((i * 23) % 100) / 100, "updatedAt": nowMs - Double(i + 2) * 1_500_000,
+             "coverPath": "/cover/sample-\((i + 4) % 12)", "listened": 1200.0]
+        }
+        let playingJSON: [[String: Any]] = (0..<playing).map { i in
+            ["title": i % 2 == 0 ? "Sample Show" : "Night Ferry",
+             "subtitle": i % 2 == 0 ? "Sample Show - S01E0\(i + 1)" : "2026 · 1h 42m",
+             "user": users[i % users.count], "progress": "\(30 + i * 9)%",
+             "posterPath": i % 2 == 0 ? "/poster/sample-show" : "/poster/sample-movie"]
+        }
+        // Five distinct items so the spec's five recent rows show (watchedAt is epoch seconds).
+        let plexRecentJSON: [[String: Any]] = [
+            ["title": "Sample Show", "subtitle": "Sample Show - S01E03", "user": "Alice", "progress": "100%",
+             "posterPath": "/poster/sample-show", "watchedAt": nowSec - 300],
+            ["title": "Night Ferry", "subtitle": "2023 · 1h 58m", "user": "Bob", "progress": "100%",
+             "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 3600],
+            ["title": "Glass Orchard", "subtitle": "2024 · 1h 58m", "user": "Carol", "progress": "100%",
+             "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 7200],
+            ["title": "Quiet Circuits", "subtitle": "2023 · 2h 6m", "user": "Dan", "progress": "62%",
+             "posterPath": "/poster/sample-movie", "watchedAt": nowSec - 14400],
+            ["title": "Little Meridian", "subtitle": "2022 · 1h 37m", "user": "Bob", "progress": "100%",
+             "posterPath": "/poster/sample-show", "watchedAt": nowSec - 20000],
+        ]
+
+        let json: [String: Any] = [
+            "updatedAt": "2026-12-05T12:00:00Z",
+            "audiobooks": ["reading": readingJSON, "recent": recentJSON],
+            "plex": ["nowPlaying": playingJSON, "recent": plexRecentJSON]
+        ]
+        let data = try JSONSerialization.data(withJSONObject: json)
+        return try JSONDecoder().decode(FeedData.self, from: data)
     }
 
     private func makeFeed() throws -> FeedData {

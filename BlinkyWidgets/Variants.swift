@@ -363,6 +363,17 @@ struct PlexGroup: Identifiable {
     let title: String
     let detail: String
     let poster: String?
+    /// detail without the age (used by the spec layout, which shows the age separately).
+    var base: String = ""
+    /// "Nm ago" for the newest watch in the group, nil when unknown.
+    var ago: String? = nil
+}
+
+/// "Nm ago" from epoch seconds; nil when unknown. watchedAt is seconds, Format.timeAgo takes ms.
+func agoText(_ seconds: Double?) -> String? {
+    guard let seconds else { return nil }
+    let text = Format.timeAgo(seconds * 1000)
+    return text.isEmpty ? nil : text
 }
 
 /// Parses "S1E3" (or "S01E03") from an episode subtitle.
@@ -431,18 +442,21 @@ func groupRecentPlex(_ items: [PlexItem]) -> [PlexGroup] {
     return buckets.enumerated().map { idx, b in
         let item = b.first
         if b.count == 1 {
-            let detail = [b.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-            return PlexGroup(id: "\(idx)", title: item.title, detail: detail, poster: item.posterPath)
+            let base = [b.user, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            return PlexGroup(id: "\(idx)", title: item.title, detail: base, poster: item.posterPath,
+                             base: base, ago: agoText(item.watchedAt))
         }
-        var detail = "\(b.user) · \(b.count) episodes"
+        var base = "\(b.user) · \(b.count) episodes"
         if let lo = b.low, let hi = b.high {
-            detail += " · \(episodeLabel(lo)) – \(episodeLabel(hi))"
+            base += " · \(episodeLabel(lo)) – \(episodeLabel(hi))"
         }
-        // watchedAt is epoch seconds; Format.timeAgo takes milliseconds.
+        // Same text as before: the age is appended to detail as well.
+        var detail = base
         if let latest = b.latest {
             detail += " · \(Format.timeAgo(latest * 1000))"
         }
-        return PlexGroup(id: "\(idx)", title: b.show, detail: detail, poster: item.posterPath)
+        return PlexGroup(id: "\(idx)", title: b.show, detail: detail, poster: item.posterPath,
+                         base: base, ago: agoText(b.latest))
     }
 }
 

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.23",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.23/BlinkyShell-unsigned.ipa",
+          "size": 1897700,
+          "minOSVersion": "17.0",
+          "sha256": "58d4daa81f1ee562eeda01c24edd52d62a3bd5178a69b2d3547661ac9a712081",
+          "localizedDescription": "Plex Dense: spare recents capped so the playing layout fits the widget, header and footer stay visible."
+        },
+        {
           "version": "1.1.22",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.22/BlinkyShell-unsigned.ipa",

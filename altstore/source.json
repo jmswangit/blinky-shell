@@ -184,6 +184,32 @@
       "version": "1.0.1",
       "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/letterboxd-1.0.1-build2/Letterboxd.ipa",
       "size": 8203559
+    },
+    {
+      "name": "Softcover",
+      "bundleIdentifier": "komadori.Hardcover-Reading-Widget",
+      "developerName": "Jacob Swan (fork of komadorirobin/Softcover)",
+      "subtitle": "Hardcover reading companion for iPhone Duo",
+      "localizedDescription": "Softcover 1.2 fork build. The Reading Quote widget now draws from your whole Reading Journal instead of only the newest quotes, and Book Details lists only authors, not illustrators or cover artists.",
+      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/icon.png",
+      "tintColor": "#06B6D4",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "1.2",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/softcover-1.2-quotefix/Softcover-unsigned.ipa",
+          "size": 26061113,
+          "minOSVersion": "18.5",
+          "sha256": "4812bdff071e91dd004ab8af9bcb363ae8ac555aabc526b8d271337eea70b97e",
+          "localizedDescription": "Quote widget samples the full journal; Book Details shows author credits only."
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
     }
   ],
   "news": []

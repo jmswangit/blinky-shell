@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.3",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.3/BlinkyShell-unsigned.ipa",
+          "size": 1907023,
+          "minOSVersion": "17.0",
+          "sha256": "9df2c2e660aed0d868cf91c926e8ede1c51b194798c04d2861ae16a96ff7cb25",
+          "localizedDescription": "Plex Dense is more compact and groups episodes of the same show. New Audiobookshelf Dense widget. Minimal and Plex Text widgets were replaced."
+        },
+        {
           "version": "1.1.2",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.2/BlinkyShell-unsigned.ipa",

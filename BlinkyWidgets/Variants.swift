@@ -109,6 +109,7 @@ struct VBar: View {
                 Capsule()
                     .fill(tint)
                     .frame(width: max(6, geo.size.width * CGFloat(min(1, max(0, value)))))
+                    .widgetAccentable()
             }
         }
         .frame(height: 5)
@@ -124,6 +125,7 @@ struct VLabel: View {
             .font(.system(size: 10, weight: .semibold, design: .rounded))
             .tracking(1.2)
             .foregroundStyle(color)
+            .widgetAccentable()  // accented/tinted rendering (iOS 16+ API, no #available needed)
     }
 }
 
@@ -157,31 +159,22 @@ struct VHeader: View {
             Text(title)
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
+                .widgetAccentable()
             Spacer()
             VRefresh(dimmed: dimmed)
         }
     }
 }
 
+/// Footer: the "Updated" time only. The age label was removed; row ages stay in the rows.
 struct VFoot: View {
     let date: Date
-    var showsAge = false
-    var dimmed = false
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            Text(Format.updated(date))
-                .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundStyle(VPal.faint)
-                .frame(maxWidth: .infinity)
-            if showsAge {
-                // Minutes only: "just now" under a minute, then "Nm ago". Set when the widget renders.
-                Text(Format.timeAgo(date.timeIntervalSince1970 * 1000))
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundStyle(dimmed ? VPal.faint : .white)
-                    .animation(.easeInOut(duration: 0.8), value: dimmed)
-            }
-        }
+        Text(Format.updated(date))
+            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .foregroundStyle(VPal.faint)
+            .frame(maxWidth: .infinity)
     }
 }
 

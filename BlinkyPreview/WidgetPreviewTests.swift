@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WidgetKit
 import XCTest
 
 // Renders every widget layout at systemLarge size with synthetic data (no real
@@ -35,7 +36,16 @@ final class WidgetPreviewTests: XCTestCase {
         try render("abs-hero", ABSHeroView(entry: entry).padding(WidgetInsets.content), background: absBG)
         try render("abs-dense", ABSDenseView(entry: entry).padding(WidgetInsets.content), background: absBG)
         try render("plex-dense", PlexDenseView(entry: entry).padding(WidgetInsets.content), background: plexBG)
-            }
+        // Accented rendering (home screen tint). Hero and Plex layouts are pending a design pass.
+        try render("abs-dense-accented",
+                   ABSDenseView(entry: entry).padding(WidgetInsets.content)
+                       .environment(\.widgetRenderingMode, .accented),
+                   background: absBG)
+        try render("plex-dense-accented",
+                   PlexDenseView(entry: entry).padding(WidgetInsets.content)
+                       .environment(\.widgetRenderingMode, .accented),
+                   background: plexBG)
+    }
 
     private func render<V: View, S: ShapeStyle>(_ name: String, _ view: V, background: S) throws {
         let framed = view

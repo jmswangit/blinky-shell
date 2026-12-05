@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.17",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.17/BlinkyShell-unsigned.ipa",
+          "size": 1918840,
+          "minOSVersion": "17.0",
+          "sha256": "d5d97ba10a13f6c185d9bb70575a0fa6395dbaf5871276929bf5585ac4f69c9e",
+          "localizedDescription": "ABS Hero: larger cover, less text, tighter margins."
+        },
+        {
           "version": "1.1.16",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.16/BlinkyShell-unsigned.ipa",

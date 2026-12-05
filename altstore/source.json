@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.21",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.21/BlinkyShell-unsigned.ipa",
+          "size": 1895765,
+          "minOSVersion": "17.0",
+          "sha256": "7f255e6254e3f21ce06259ffed151f9b456cbfa1c22525d5404ae3d09bfd0ca5",
+          "localizedDescription": "Redesigned ABS Hero and Plex Dense: last-read empty state, shared artwork column, fuller empty states."
+        },
+        {
           "version": "1.1.20",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.20/BlinkyShell-unsigned.ipa",

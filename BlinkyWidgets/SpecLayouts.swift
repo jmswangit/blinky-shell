@@ -116,31 +116,142 @@ struct SpecNoData: View {
     }
 }
 
-// MARK: - ABS
+// MARK: - Shared v12 frame
+
+/// widget-design-review-v12: a fixed 2×2 frame of 167×96 slots, 198 pt tall, with 8 pt to the recents.
+enum SpecFrame {
+    static let slotWidth: CGFloat = 167
+    static let slotHeight: CGFloat = 96
+    static let gap: CGFloat = 6
+    static let height: CGFloat = 198
+    static let recentsGap: CGFloat = 8
+}
+
+/// "38%" from a Plex progress string such as "38% • Direct Play". Falls back to the full text.
+func leadingPercent(_ text: String) -> String {
+    guard let range = text.range(of: #"^\d{1,3}%"#, options: .regularExpression) else { return text }
+    return String(text[range])
+}
+
+/// "S39E4" from an episode subtitle such as "Show - S39E4". Other subtitles (movies) pass through.
+func plexContext(_ subtitle: String?) -> String {
+    let sub = subtitle ?? ""
+    if let n = episodeNumbers(sub) { return episodeLabel(n) }
+    return sub
+}
+
+/// Badge in the bottom-right corner of the art ("now", "3h", "5m").
+struct SpecBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 4)
+            .frame(height: 12)
+            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.black.opacity(0.66)))
+            .widgetAccentable()
+    }
+}
+
+/// Art with a badge on its bottom-right corner.
+struct SpecArt: View {
+    let image: UIImage?
+    let width: CGFloat
+    let height: CGFloat
+    let radius: CGFloat
+    var badge: String? = nil
+
+    var body: some View {
+        VArt(image: image, width: width, height: height, radius: radius)
+            .overlay(alignment: .bottomTrailing) {
+                if let badge {
+                    SpecBadge(text: badge).padding(3)
+                }
+            }
+    }
+}
+
+/// Empty frame slot: a dashed outline, no text.
+struct SpecEmptySlot: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            .frame(width: SpecFrame.slotWidth, height: SpecFrame.slotHeight)
+    }
+}
+
+/// Slot 4 when there are more than 4 active: "+N more", dashed outline.
+struct SpecMoreSlot: View {
+    let count: Int
+
+    var body: some View {
+        Text("+\(count) more")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.8))
+            .frame(width: SpecFrame.slotWidth, height: SpecFrame.slotHeight)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            )
+    }
+}
+
+/// Active slot: art on the left, then title (2 lines), context (11 pt) and "user · pct%" (10 pt).
+struct SpecSlot: View {
+    let image: UIImage?
+    let artWidth: CGFloat
+    let title: String
+    let context: String
+    let meta: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            SpecArt(image: image, width: artWidth, height: SpecFrame.slotHeight, radius: 10, badge: "now")
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                Text(context)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(1)
+                Text(meta)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .frame(width: SpecFrame.slotWidth, height: SpecFrame.slotHeight, alignment: .topLeading)
+    }
+}
+
+/// Nothing playing: a 2×2 mosaic of art, 198 pt tall. Missing art shows a grey block.
+func specMosaic(_ paths: [String?], width: CGFloat, images: [String: Data]) -> some View {
+    let p: [String?] = (0..<4).map { $0 < paths.count ? paths[$0] : nil }
+    return VStack(spacing: SpecFrame.gap) {
+        HStack(spacing: SpecFrame.gap) {
+            VArt(image: remoteImage(p[0], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+            VArt(image: remoteImage(p[1], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+        }
+        HStack(spacing: SpecFrame.gap) {
+            VArt(image: remoteImage(p[2], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+            VArt(image: remoteImage(p[3], in: images), width: width, height: SpecFrame.slotHeight, radius: 10)
+        }
+    }
+    .frame(height: SpecFrame.height, alignment: .top)
+}
+
+// MARK: - ABS (v12)
 
 struct SpecABSView: View {
     let entry: FeedEntry
 
     private var reading: [ReadingItem] { entry.feed?.audiobooks?.reading ?? [] }
     private var recents: [RecentItem] { entry.feed?.audiobooks?.recent ?? [] }
-
-    /// Active block height by count: 0 → 0, 1 → 136, 2 → 142, 3 → 216, 4+ → 162.
-    private var activeHeight: CGFloat {
-        switch reading.count {
-        case 0: return 0
-        case 1: return 136
-        case 2: return 142
-        case 3: return 216
-        default: return 162
-        }
-    }
-
-    /// 0 active: 5 rows at 44 pt. Otherwise the spec formula, 2 to 4 rows of 34 pt.
-    private var recentCount: Int {
-        if reading.isEmpty { return min(5, recents.count) }
-        let remaining = SpecMetrics.rowsHeight - activeHeight - SpecMetrics.sectionGap
-        return min(recents.count, SpecMetrics.recentCount(remaining: remaining, cap: 4, minimum: 2))
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -154,13 +265,14 @@ struct SpecABSView: View {
                 if entry.feed == nil {
                     SpecNoData()
                 } else {
-                    VStack(alignment: .leading, spacing: SpecMetrics.sectionGap) {
-                        if reading.count == 1 {
-                            heroCard(reading[0])
-                        } else if reading.count > 1 {
-                            activeList
+                    VStack(alignment: .leading, spacing: SpecFrame.recentsGap) {
+                        if reading.isEmpty {
+                            specMosaic(recents.map { $0.coverPath }, width: 96, images: entry.images)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            activeFrame
                         }
-                        recentList
+                        recentRow
                     }
                 }
             }
@@ -169,130 +281,67 @@ struct SpecABSView: View {
         }
     }
 
-    // One active listener: hero card, 136 pt cover.
-    private func heroCard(_ book: ReadingItem) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 136, height: 136, radius: 14)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(book.title)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                Text(vName(book.user))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                VBar(value: book.progress, tint: VPal.abs)
-                HStack(spacing: 4) {
-                    Text("\(SpecText.percent(book.progress)) ·")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(VPal.sub)
-                    if let ago = specAgoMs(book.lastUpdate) {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.abs)
-                            .widgetAccentable()
-                    }
-                }
-                .lineLimit(1)
+    /// 1–4 active fill slots in order. 5+ show 3 people and "+N more" in slot 4.
+    private var activeFrame: some View {
+        let people = reading.count > 4 ? 3 : reading.count
+        let more = reading.count - people
+        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+            HStack(spacing: SpecFrame.gap) {
+                activeSlot(0, people, more)
+                activeSlot(1, people, more)
             }
-            .frame(width: 192, height: 136)
+            HStack(spacing: SpecFrame.gap) {
+                activeSlot(2, people, more)
+                activeSlot(3, people, more)
+            }
         }
-        .frame(height: 136)
+        .frame(height: SpecFrame.height, alignment: .top)
     }
 
-    // Two or more active listeners: compact rows. Four or more: two rows and a "+N more" line.
-    @ViewBuilder private var activeList: some View {
-        if reading.count <= 3 {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                ForEach(Array(reading.enumerated()), id: \.offset) { _, book in
-                    compactRow(book)
-                }
-            }
+    @ViewBuilder private func activeSlot(_ i: Int, _ people: Int, _ more: Int) -> some View {
+        if i < people {
+            absSlot(reading[i])
+        } else if i == 3 && more > 0 {
+            SpecMoreSlot(count: more)
         } else {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                compactRow(reading[0])
-                compactRow(reading[1])
-                Text("+\(reading.count - 2) more listening")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(VPal.abs)
-                    .widgetAccentable()
-                    .frame(height: SpecMetrics.moreHeight, alignment: .leading)
-            }
+            SpecEmptySlot()
         }
     }
 
-    private func compactRow(_ book: ReadingItem) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            VArt(image: remoteImage(book.coverPath, in: entry.images), width: 60, height: 60, radius: 10)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(book.title)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    if let ago = specAgoMs(book.lastUpdate) {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.abs)
-                            .widgetAccentable()
-                    }
-                }
-                Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                VBar(value: book.progress, tint: VPal.abs)
-                    .padding(.top, 2)
-            }
-        }
-        .frame(height: 68)
+    private func absSlot(_ book: ReadingItem) -> some View {
+        SpecSlot(image: remoteImage(book.coverPath, in: entry.images),
+                 artWidth: 96,
+                 title: book.title,
+                 context: book.author ?? "",
+                 meta: "\(vName(book.user)) · \(SpecText.percent(book.progress))")
     }
 
-    @ViewBuilder private var recentList: some View {
-        let shown = Array(recents.prefix(recentCount))
-        let rowHeight: CGFloat = reading.isEmpty ? 44 : 34
-        if !shown.isEmpty {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
-                    recentRow(item, rowHeight: rowHeight)
-                }
+    /// Four recents, 80 pt tiles: 64×64 cover, "user · pct%". 78 pt tall.
+    private var recentRow: some View {
+        HStack(alignment: .top, spacing: SpecFrame.gap) {
+            ForEach(Array(recents.prefix(4).enumerated()), id: \.offset) { _, item in
+                absRecentTile(item)
             }
         }
+        .frame(height: 78, alignment: .top)
     }
 
-    private func recentRow(_ item: RecentItem, rowHeight: CGFloat) -> some View {
-        let art: CGFloat = rowHeight == 44 ? 40 : 30
-        return HStack(spacing: 8) {
-            VArt(image: remoteImage(item.coverPath, in: entry.images), width: art, height: art, radius: 6)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                HStack(spacing: 4) {
-                    Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    if let ago = specAgoMs(item.updatedAt) {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.abs)
-                            .widgetAccentable()
-                            .layoutPriority(1)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
+    private func absRecentTile(_ item: RecentItem) -> some View {
+        VStack(alignment: .center, spacing: 2) {
+            SpecArt(image: remoteImage(item.coverPath, in: entry.images),
+                    width: 64, height: 64, radius: 6,
+                    badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
+            Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(width: 80, height: 12)
         }
-        .frame(height: rowHeight)
+        .frame(width: 80)
     }
 }
 
-// MARK: - Plex
+// MARK: - Plex (v12)
 
 struct SpecPlexView: View {
     let entry: FeedEntry
@@ -300,32 +349,11 @@ struct SpecPlexView: View {
     private var playing: [PlexItem] { entry.feed?.plex?.nowPlaying ?? [] }
     private var groups: [PlexGroup] { groupRecentPlex(entry.feed?.plex?.recent ?? []) }
 
-    /// Playing block height by count: 0 → 0, 1–4 → rows, 5+ → 188 (3 rows and a "+N more" line).
-    private var playingHeight: CGFloat {
-        switch playing.count {
-        case 0: return 0
-        case 1...3: return CGFloat(playing.count) * 52 + CGFloat(playing.count - 1) * SpecMetrics.rowGap
-        // Four playing: 2×2 grid of 64×96 posters, 96 + 6 + 96 = 198 pt (widget-design-review-v9 .ov2.plex).
-        case 4: return 198
-        default: return 188
-        }
-    }
-
-    /// 0 playing: 5 rows at 44 pt. Otherwise the spec formula, with minimum 2 when 4 or fewer playing.
-    private var recentCount: Int {
-        if playing.isEmpty { return min(5, groups.count) }
-        // Four playing: one row of four recent tiles (308 of 314 pt total).
-        if playing.count == 4 { return min(4, groups.count) }
-        let remaining = SpecMetrics.rowsHeight - playingHeight - SpecMetrics.sectionGap
-        let minimum = playing.count <= 4 ? 2 : 0
-        return min(groups.count, SpecMetrics.recentCount(remaining: remaining, cap: 5, minimum: minimum))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SpecHeader(icon: bundledImage("plex-logo", "webp"),
                        title: "Plex",
-                       trailing: playing.isEmpty ? "Nothing playing" : "\(playing.count) playing",
+                       trailing: playing.isEmpty ? "Nothing playing" : "\(playing.count) watching",
                        color: VPal.plex,
                        dimmed: entry.pulsing)
                 .padding(.bottom, SpecMetrics.sectionGap)
@@ -333,13 +361,14 @@ struct SpecPlexView: View {
                 if entry.feed == nil {
                     SpecNoData()
                 } else {
-                    VStack(alignment: .leading, spacing: SpecMetrics.sectionGap) {
-                        if playing.count == 4 {
-                            playingGrid
-                        } else if !playing.isEmpty {
-                            playingList
+                    VStack(alignment: .leading, spacing: SpecFrame.recentsGap) {
+                        if playing.isEmpty {
+                            specMosaic(groups.map { $0.poster }, width: 64, images: entry.images)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            activeFrame
                         }
-                        recentList
+                        recentRow
                     }
                 }
             }
@@ -348,95 +377,56 @@ struct SpecPlexView: View {
         }
     }
 
-    @ViewBuilder private var playingList: some View {
-        let shown = playing.count <= 4 ? playing : Array(playing.prefix(3))
-        VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-            ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
-                playingRow(item)
+    /// 1–4 playing fill slots in order. 5+ show 3 people and "+N more" in slot 4.
+    private var activeFrame: some View {
+        let people = playing.count > 4 ? 3 : playing.count
+        let more = playing.count - people
+        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+            HStack(spacing: SpecFrame.gap) {
+                activeSlot(0, people, more)
+                activeSlot(1, people, more)
             }
-            if playing.count > 4 {
-                Text("+\(playing.count - 3) more playing")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(VPal.plex)
-                    .widgetAccentable()
-                    .frame(height: SpecMetrics.moreHeight, alignment: .leading)
+            HStack(spacing: SpecFrame.gap) {
+                activeSlot(2, people, more)
+                activeSlot(3, people, more)
             }
+        }
+        .frame(height: SpecFrame.height, alignment: .top)
+    }
+
+    @ViewBuilder private func activeSlot(_ i: Int, _ people: Int, _ more: Int) -> some View {
+        if i < people {
+            plexSlot(playing[i])
+        } else if i == 3 && more > 0 {
+            SpecMoreSlot(count: more)
+        } else {
+            SpecEmptySlot()
         }
     }
 
-    /// Four playing: 2×2 grid of 64×96 posters with a name band (top) and "now" badge (bottom right).
-    private var playingGrid: some View {
-        let p = Array(playing.prefix(4))
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                posterTile(p[0])
-                posterTile(p[1])
-            }
-            HStack(spacing: 6) {
-                posterTile(p[2])
-                posterTile(p[3])
-            }
-        }
-        .frame(height: 198, alignment: .top)
+    private func plexSlot(_ item: PlexItem) -> some View {
+        SpecSlot(image: remoteImage(item.posterPath, in: entry.images),
+                 artWidth: 64,
+                 title: item.title,
+                 context: plexContext(item.subtitle),
+                 meta: "\(vName(item.user ?? "")) · \(leadingPercent(item.progress ?? ""))")
     }
 
-    private func posterTile(_ item: PlexItem) -> some View {
-        ZStack {
-            VArt(image: remoteImage(item.posterPath, in: entry.images), width: 64, height: 96, radius: 10)
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Text(vName(item.user ?? ""))
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.horizontal, 4)
-                        .frame(height: 12)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.6)))
-                    Spacer(minLength: 0)
-                }
-                Spacer(minLength: 0)
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    Text("now")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 4)
-                        .frame(height: 12)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.66)))
-                }
-            }
-            .padding(3)
-        }
-        .frame(width: 64, height: 96)
-    }
-
-    /// Four playing: one row of four 80 pt recent tiles with 43×64 posters (widget-design-review-v9 .rg.plex).
-    /// 4 × 80 + 3 × 6 = 338 pt wide, 102 pt tall.
-    private var tileRow: some View {
-        HStack(alignment: .top, spacing: 6) {
+    /// Four recent tiles: 43×64 poster, show title, episode, user. 102 pt tall.
+    private var recentRow: some View {
+        HStack(alignment: .top, spacing: SpecFrame.gap) {
             ForEach(Array(groups.prefix(4))) { group in
-                recentTile(group)
+                plexRecentTile(group)
             }
         }
         .frame(height: 102, alignment: .top)
     }
 
-    private func recentTile(_ group: PlexGroup) -> some View {
+    private func plexRecentTile(_ group: PlexGroup) -> some View {
         VStack(alignment: .center, spacing: 2) {
-            ZStack(alignment: .bottomTrailing) {
-                VArt(image: remoteImage(group.poster, in: entry.images), width: 43, height: 64, radius: 6)
-                if let ago = group.ago {
-                    Text(ago.replacingOccurrences(of: " ago", with: ""))
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 3)
-                        .frame(height: 12)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.66)))
-                        .widgetAccentable()
-                        .offset(x: 2, y: -2)
-                }
-            }
-            .frame(width: 43, height: 64)
+            SpecArt(image: remoteImage(group.poster, in: entry.images),
+                    width: 43, height: 64, radius: 6,
+                    badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
             Text(group.title)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
@@ -454,83 +444,6 @@ struct SpecPlexView: View {
                 .frame(width: 80, height: 12)
         }
         .frame(width: 80)
-    }
-
-    private func playingRow(_ item: PlexItem) -> some View {
-        let meta = [item.user.map(vName), item.subtitle]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
-        return HStack(alignment: .top, spacing: 10) {
-            VArt(image: remoteImage(item.posterPath, in: entry.images), width: 36, height: 52, radius: 6)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(item.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    Text(item.progress ?? "")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(VPal.plex)
-                        .widgetAccentable()
-                        .frame(width: 44, alignment: .trailing)
-                }
-                Text(meta)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-            }
-        }
-        .frame(height: 52)
-    }
-
-    @ViewBuilder private var recentList: some View {
-        if playing.count == 4 {
-            tileRow
-        } else {
-            listRows
-        }
-    }
-
-    @ViewBuilder private var listRows: some View {
-        let shown = Array(groups.prefix(recentCount))
-        let rowHeight: CGFloat = playing.isEmpty ? 44 : 34
-        if !shown.isEmpty {
-            VStack(alignment: .leading, spacing: SpecMetrics.rowGap) {
-                ForEach(shown) { group in
-                    recentRow(group, rowHeight: rowHeight)
-                }
-            }
-        }
-    }
-
-    private func recentRow(_ group: PlexGroup, rowHeight: CGFloat) -> some View {
-        let width: CGFloat = rowHeight == 44 ? 30 : 24
-        return HStack(spacing: 8) {
-            VArt(image: remoteImage(group.poster, in: entry.images), width: width, height: rowHeight, radius: 4)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(group.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                HStack(spacing: 4) {
-                    Text(group.base)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    if let ago = group.ago {
-                        Text(ago)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.plex)
-                            .widgetAccentable()
-                            .layoutPriority(1)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(height: rowHeight)
     }
 }
 

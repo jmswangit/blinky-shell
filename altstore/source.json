@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.48",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.48/BlinkyShell-unsigned.ipa",
+          "size": 1981445,
+          "minOSVersion": "17.0",
+          "sha256": "554280ae462c12366a0ff4180a11338d5550df178a3fd5fff6625aedaba18bad",
+          "localizedDescription": "Homepage 1.1.48: Hardcover widget cover timeout and waiting state."
+        },
+        {
           "version": "1.1.47",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.47/BlinkyShell-unsigned.ipa",

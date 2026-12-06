@@ -9,5 +9,6 @@ struct HomepageWidgets: WidgetBundle {
         HighlightsLayoutWidget()
         BeszelLayoutWidget()
         HardcoverReadingLayoutWidget()
+        HardcoverReading2LayoutWidget()
     }
 }

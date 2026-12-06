@@ -199,3 +199,26 @@ struct HardcoverReadingLayoutWidget: Widget {
         .contentMarginsDisabled()
     }
 }
+
+/// Second copy of the Hardcover reading widget, so two can sit on the home screen.
+/// Same view, data, colours and size; a separate kind so WidgetKit treats it as its own widget.
+struct HardcoverReading2LayoutWidget: Widget {
+    let kind = "HardcoverReading2LayoutWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: HardcoverReadingProvider()) { entry in
+            Group {
+                if let url = HardcoverReadPal.tapURL {
+                    Link(destination: url) { SpecHardcoverReadingView(entry: entry).padding(14) }
+                } else {
+                    SpecHardcoverReadingView(entry: entry).padding(14)
+                }
+            }
+            .containerBackground(HardcoverReadPal.background, for: .widget)
+        }
+        .configurationDisplayName("Hardcover 2")
+        .description("A second Hardcover reading widget.")
+        .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
+    }
+}

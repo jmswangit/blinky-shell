@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.37",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.37/BlinkyShell-unsigned.ipa",
+          "size": 1911109,
+          "minOSVersion": "17.0",
+          "sha256": "772956b04ae5672bf36aa59cf34ab2876176ed47621efb3d85116b27f9ba30da",
+          "localizedDescription": "Highlights widget in small, medium and large sizes. Softcover-style layout: quote icon and refresh, bold book title, cover in medium and large, Author-only author line. Picks from all Hardcover quotes (no 200 cap). ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.36",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.36/BlinkyShell-unsigned.ipa",

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.36",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.36/BlinkyShell-unsigned.ipa",
+          "size": 1893915,
+          "minOSVersion": "17.0",
+          "sha256": "e21e9647e7488ede50f3250acee657220bae0ed45b33cd6eda52b9bc6e574098",
+          "localizedDescription": "Highlights widget: a random quote from your Hardcover reading journal, with book title and author (Author role only; Unknown Author when none). Refresh shows another quote. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.35",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.35/BlinkyShell-unsigned.ipa",

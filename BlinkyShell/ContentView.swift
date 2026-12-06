@@ -4,7 +4,6 @@ struct ContentView: View {
     @StateObject private var model = WebViewModel()
     @StateObject private var settings = Settings.shared
     @State private var showSettings = false
-    @State private var inAppPage: InAppPage?
     @State private var showError = false
     @State private var toolbarExpanded = true
     @State private var collapseWorkItem: DispatchWorkItem?
@@ -42,12 +41,10 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView(settings: settings, onImportSession: { sessionImporter.start() })
         }
-        .sheet(item: $inAppPage) { page in
-            InAppPageView(url: page.url)
-        }
         .onReceive(NotificationCenter.default.publisher(for: .homepageOpenPage)) { note in
+            // Widget tap: load the page in the main web view, same as the app's own pages.
             if let url = note.object as? URL {
-                inAppPage = InAppPage(url: url)
+                model.open(url)
             }
         }
         .onChange(of: model.errorMessage) { _, newValue in

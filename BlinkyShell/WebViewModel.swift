@@ -28,6 +28,11 @@ final class WebViewModel: ObservableObject {
         webView?.stopLoading()
     }
 
+    /// Loads a page in the app's main web view (used by homepage://page links from the widgets).
+    func open(_ url: URL) {
+        webView?.load(URLRequest(url: url))
+    }
+
     func goHome() {
         guard let url = Settings.shared.homeURL else { return }
         webView?.load(URLRequest(url: url))

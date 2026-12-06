@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.41",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.41/BlinkyShell-unsigned.ipa",
+          "size": 1912995,
+          "minOSVersion": "17.0",
+          "sha256": "68dc8e3e72e3aba45feb9f3e68fa29f5d1a3597c1098f0c1749b3937835880ee",
+          "localizedDescription": "Highlights: the whole widget is one tap target that opens the book's notes and quotes page in the Hardcover app. Refresh still works. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.40",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.40/BlinkyShell-unsigned.ipa",

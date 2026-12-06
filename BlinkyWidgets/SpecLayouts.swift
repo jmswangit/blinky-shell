@@ -451,13 +451,16 @@ struct SpecPlexView: View {
 
     // MARK: Nothing playing (v15): no mosaic. Every recent poster 58×87, rows of 3, newest first.
 
-    /// Max 6 posters (2 rows). Height: rows × 125 + (rows − 1) × 6. With 2 rows: 256.
+    /// Option A (user choice): 4 across, 74×111 posters, gap 14, 8 shown in 2 rows.
+    /// Each tile is 111 + 2 + 36 = 149 pt; two rows with an 8 pt gap = 306 of 314 pt.
     private var nothingGrid: some View {
-        let rows = specChunks(Array(groups.prefix(6)), 3)
-        let height = CGFloat(rows.count) * 125 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
-        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+        let rows = specChunks(Array(groups.prefix(8)), 4)
+        let rowGap: CGFloat = 8
+        let tileHeight: CGFloat = 111 + 2 + 36
+        let height = CGFloat(rows.count) * tileHeight + CGFloat(max(0, rows.count - 1)) * rowGap
+        return VStack(alignment: .leading, spacing: rowGap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: SpecFrame.gap) {
+                HStack(alignment: .top, spacing: 14) {
                     ForEach(row) { group in
                         plexNothingTile(group)
                     }
@@ -467,30 +470,31 @@ struct SpecPlexView: View {
         .frame(height: height, alignment: .top)
     }
 
-    /// 58×87 (2:3) poster, radius 6, time badge, three caption lines 2 pt below. 125 pt tall, 58 wide.
+    /// 74×111 (2:3) poster, radius 6, time badge, three caption lines 2 pt below
+    /// (title 10 pt bold, episode 9 pt, user 10 pt; 12 pt lines = 36 pt block).
     private func plexNothingTile(_ group: PlexGroup) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SpecArt(image: remoteImage(group.poster, in: entry.images),
-                    width: 58, height: 87, radius: 6,
+                    width: 74, height: 111, radius: 6,
                     badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
             Text(group.title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 58, height: 12, alignment: .leading)
+                .frame(width: 74, height: 12, alignment: .leading)
                 .padding(.top, 2)
             Text(group.episodeText)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 9, weight: .medium))
                 .foregroundStyle(VPal.plex)
                 .lineLimit(1)
-                .frame(width: 58, height: 12, alignment: .leading)
+                .frame(width: 74, height: 12, alignment: .leading)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 58, height: 12, alignment: .leading)
+                .frame(width: 74, height: 12, alignment: .leading)
         }
-        .frame(width: 58)
+        .frame(width: 74)
     }
 }
 

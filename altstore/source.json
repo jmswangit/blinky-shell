@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.27",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.27/BlinkyShell-unsigned.ipa",
+          "size": 1959474,
+          "minOSVersion": "17.0",
+          "sha256": "505dfb1df3efd9e37720c6e06804ed052af07013b550a6fa51065ddf0b9fa04c",
+          "localizedDescription": "Header and footer no longer clipped: top inset 26, bottom 20; rows shrunk to fit. Otherwise as 1.1.26."
+        },
+        {
           "version": "1.1.26",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.26/BlinkyShell-unsigned.ipa",

@@ -2,17 +2,17 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// Approved layout spec (widget-layout-spec.md): one ABS widget and one Plex widget,
-// systemLarge. Canvas 364x382. Content box 340x362 after 12 pt side and 10 pt top/bottom margins.
-// Rows area is 314 pt: header 20, gap 8, rows 314, footer gap 6 + 14.
+// Layout spec v16b (widget-spec-v16b.md): one ABS widget and one Plex widget, systemLarge.
+// Canvas 364x382. Content box 332 wide after 16 pt side and 16 pt top / 12 pt bottom insets.
+// Vertical: top 16, header 20, gap 4, rows 314, gap 2, footer 14, bottom 12 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
+    static let insets = EdgeInsets(top: 16, leading: 16, bottom: 12, trailing: 16)
     static let rowsHeight: CGFloat = 314
     static let rowGap: CGFloat = 6
-    static let sectionGap: CGFloat = 8
+    static let sectionGap: CGFloat = 4
     static let headerHeight: CGFloat = 20
-    static let footerGap: CGFloat = 6
+    static let footerGap: CGFloat = 2
     static let footerHeight: CGFloat = 14
     static let moreHeight: CGFloat = 14
     /// Pitch of a 34 pt recent row including its gap.
@@ -93,7 +93,7 @@ struct SpecHeader: View {
     }
 }
 
-/// "Updated HH:mm" footer, 14 pt tall, 6 pt below the rows.
+/// "Updated HH:mm" footer, 14 pt tall, 2 pt below the rows (v16b).
 struct SpecFooter: View {
     let date: Date
 
@@ -144,6 +144,16 @@ func plexContext(_ subtitle: String?) -> String {
 /// Alphabetical by name, as the v14 active order.
 func byName(_ a: String, _ b: String) -> Bool {
     vName(a).localizedStandardCompare(vName(b)) == .orderedAscending
+}
+
+/// Active badge (v16b): "now" when the last activity is under 3 minutes ago, else "Nm".
+/// Takes epoch milliseconds. Nil when there is no time, so no badge is drawn.
+func specActiveBadge(_ ms: Double?) -> String? {
+    guard let ms, ms > 0 else { return nil }
+    let mins = Int((Date().timeIntervalSince1970 * 1000 - ms) / 60_000)
+    if mins < 3 { return "now" }
+    if mins < 60 { return "\(mins)m" }
+    return "\(mins / 60)h"
 }
 
 /// Badge in the bottom-right corner of the art ("now", "3h", "5m", "just now").
@@ -257,10 +267,10 @@ struct SpecABSView: View {
 
     // MARK: Active (option B, unchanged)
 
-    /// 96 pt covers, 3 per row, wrapping to a second row. One row is 111 pt; two rows are 228 pt. At most 6.
+    /// 92 pt covers (v16b), 3 per row, wrapping to a second row. One row is 107 pt; two rows are 220 pt. At most 6.
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
-        let blockHeight: CGFloat = rows.count > 1 ? 228 : 111
+        let blockHeight: CGFloat = rows.count > 1 ? 220 : 107
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
@@ -276,14 +286,14 @@ struct SpecABSView: View {
     private func absCover(_ book: ReadingItem) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(book.coverPath, in: entry.images),
-                    width: 96, height: 96, radius: 10, badge: "now")
+                    width: 92, height: 92, radius: 10, badge: specActiveBadge(book.lastUpdate))
             Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 96, height: 12, alignment: .leading)
+                .frame(width: 92, height: 12, alignment: .leading)
         }
-        .frame(width: 96)
+        .frame(width: 92)
     }
 
     /// Recents with active listeners: 2 rows of 4 when fewer than 4 are active, otherwise 1 row.
@@ -302,7 +312,7 @@ struct SpecABSView: View {
         }
     }
 
-    /// 80 pt tile: 64×64 cover, "user · pct%". 78 pt tall.
+    /// 78 pt tile (v16b): 64×64 cover, "user · pct%". 78 pt tall.
     private func absRecentTile(_ item: RecentItem) -> some View {
         VStack(alignment: .center, spacing: 2) {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
@@ -312,9 +322,9 @@ struct SpecABSView: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 80, height: 12)
+                .frame(width: 78, height: 12)
         }
-        .frame(width: 80)
+        .frame(width: 78)
     }
 }
 
@@ -360,18 +370,19 @@ struct SpecPlexView: View {
 
     // MARK: Active (v14): grid chosen by count, captions under each poster, all viewers shown.
 
-    /// Grid for the active count, from v14. Returns columns, rows, poster width and height.
+    /// Grid for the active count (v16b table; posters fit the 332 pt width and 314 pt height).
+    /// Returns columns, rows, poster width and height. Minimum poster 46 pt; 12 viewers is the cap.
     private func plexGrid(_ count: Int) -> (cols: Int, rows: Int, w: CGFloat, h: CGFloat) {
         switch count {
-        case 0, 1: return (1, 1, 118, 177)
-        case 2: return (2, 1, 118, 177)
-        case 3: return (3, 1, 109, 164)
-        case 4: return (4, 1, 80, 120)
-        case 5: return (5, 1, 63, 94)
-        case 6: return (6, 1, 51, 76)
-        case 7, 8: return (4, 2, 48, 72)
-        case 9, 10: return (5, 2, 48, 72)
-        default: return (6, 2, 48, 72)
+        case 0, 1: return (1, 1, 112, 168)
+        case 2: return (2, 1, 112, 168)
+        case 3: return (3, 1, 104, 156)
+        case 4: return (4, 1, 78, 117)
+        case 5: return (5, 1, 61, 92)
+        case 6: return (6, 1, 50, 75)
+        case 7, 8: return (4, 2, 46, 69)
+        case 9, 10: return (5, 2, 46, 69)
+        default: return (6, 2, 46, 69)
         }
     }
 
@@ -415,7 +426,7 @@ struct SpecPlexView: View {
         .frame(width: w)
     }
 
-    /// Four recents in one row: 43×64 posters, three caption lines. 102 pt tall.
+    /// Four recents in one row (v16b): 78 pt tiles, 43×64 posters, three caption lines. 102 pt tall.
     private var recentRow: some View {
         HStack(alignment: .top, spacing: SpecFrame.gap) {
             ForEach(Array(groups.prefix(4))) { group in
@@ -434,25 +445,25 @@ struct SpecPlexView: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 80, height: 12)
+                .frame(width: 78, height: 12)
             Text(group.episodeText)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.plex)
                 .lineLimit(1)
-                .frame(width: 80, height: 12)
+                .frame(width: 78, height: 12)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 80, height: 12)
+                .frame(width: 78, height: 12)
         }
-        .frame(width: 80)
+        .frame(width: 78)
     }
 
     // MARK: Nothing playing (v15): no mosaic. Every recent poster 58×87, rows of 3, newest first.
 
-    /// Option A (user choice): 4 across, 74×111 posters, gap 14, 8 shown in 2 rows.
-    /// Each tile is 111 + 2 + 36 = 149 pt; two rows with an 8 pt gap = 306 of 314 pt.
+    /// Option A, v16b gap 10: 4 across, 74×111 posters, 8 shown in 2 rows.
+    /// Each tile is 111 + 2 + 36 = 149 pt; two rows with an 8 pt gap = 306 of 314 pt. Row width 326.
     private var nothingGrid: some View {
         let rows = specChunks(Array(groups.prefix(8)), 4)
         let rowGap: CGFloat = 8
@@ -460,7 +471,7 @@ struct SpecPlexView: View {
         let height = CGFloat(rows.count) * tileHeight + CGFloat(max(0, rows.count - 1)) * rowGap
         return VStack(alignment: .leading, spacing: rowGap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 10) {
                     ForEach(row) { group in
                         plexNothingTile(group)
                     }

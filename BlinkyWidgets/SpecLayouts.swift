@@ -409,7 +409,7 @@ struct SpecPlexView: View {
         let isEpisode = episodeNumbers(item.subtitle ?? "") != nil
         return VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(item.posterPath, in: entry.images),
-                    width: w, height: h, radius: 10, badge: "now")
+                    width: w, height: h, radius: 10)
             VStack(alignment: .leading, spacing: 0) {
                 (Text(item.title).font(.system(size: 10, weight: .bold))
                     + Text(isEpisode ? " · \(ep)" : "").font(.system(size: 10, weight: .medium)))

@@ -476,6 +476,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "2.9.0-duo.2",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/feather-duo/releases/download/v2.9.0-duo.2/Feather.ipa",
+          "size": 16124245,
+          "minOSVersion": "16.0",
+          "sha256": "d9ba924dfee43c1b40783f8c67e4e03ce595b929fe3f316dbbf3fb50826ed64f",
+          "localizedDescription": "Feather Duo 2.9.0 (duo.2): Sign and Install button on Sources; two-column Library on the iPhone Duo inner display."
+        },
+        {
           "version": "2.9.0",
           "date": "2026-12-03",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/feather-duo-2.9.0/Feather-Duo.ipa",

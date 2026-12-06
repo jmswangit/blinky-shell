@@ -189,11 +189,16 @@ struct SpecHighlightsView: View {
     }
 }
 
-/// Tap target for the whole widget: the book's notes and quotes page in the Hardcover app.
+/// Tap target for the whole widget. It opens Homepage with the Hardcover link in its `url`
+/// parameter (homepage://highlight?url=...), and the app opens that link in Hardcover.
 /// Nil, so no tap target, when the quote has no book slug.
 func highlightsTapURL(_ entry: HighlightEntry) -> URL? {
     guard let slug = entry.quote?.bookSlug, !slug.isEmpty else { return nil }
-    return URL(string: "hardcover://https://hardcover.app/books/\(slug)/journals/@Swan?events%5B%5D=quote&events%5B%5D=note")
+    let hardcover = "hardcover://https://hardcover.app/books/\(slug)/journals/@Swan?events%5B%5D=quote&events%5B%5D=note"
+    // Encode everything except unreserved characters, so the inner link travels as one value.
+    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+    guard let encoded = hardcover.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+    return URL(string: "homepage://highlight?url=\(encoded)")
 }
 
 struct HighlightsLayoutWidget: Widget {

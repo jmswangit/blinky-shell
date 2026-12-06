@@ -6,6 +6,7 @@ struct BlinkyShellApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
+                .onOpenURL { HighlightHandoff.handle($0) }
         }
     }
 }

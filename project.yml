@@ -8,8 +8,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.1.41"
-    CURRENT_PROJECT_VERSION: "43"
+    MARKETING_VERSION: "1.1.42"
+    CURRENT_PROJECT_VERSION: "44"
     SWIFT_VERSION: "5.0"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 
@@ -51,6 +51,9 @@ targets:
           - CFBundleURLName: cool.swan.blinkyshell.session
             CFBundleURLSchemes:
               - blinkyshell
+          - CFBundleURLName: cool.swan.blinkyshell.highlight
+            CFBundleURLSchemes:
+              - homepage
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIViewControllerBasedStatusBarAppearance: true

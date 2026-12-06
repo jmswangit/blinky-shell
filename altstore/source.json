@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.29",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.29/BlinkyShell-unsigned.ipa",
+          "size": 1959480,
+          "minOSVersion": "17.0",
+          "sha256": "b812fd4f49c293eca321446b673c2fcff7f63e0f69cfb273c43b1061ed1370d4",
+          "localizedDescription": "v16d: footer clear of the bottom edge; header margins (logo left, refresh right); recents gap 12; Plex active capped at 6 with '+N more'."
+        },
+        {
           "version": "1.1.28",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.28/BlinkyShell-unsigned.ipa",

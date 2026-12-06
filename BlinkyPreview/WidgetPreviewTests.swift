@@ -31,21 +31,6 @@ final class WidgetPreviewTests: XCTestCase {
         let absBG = VPal.absBG
         let plexBG = VPal.plexBG
 
-        try render("audiobookshelf", AudiobookshelfView(entry: entry), background: Color(hex: "1a1a2e"))
-        try render("plex", PlexView(entry: entry), background: Color(hex: "1a1a1a"))
-        try render("abs-hero", ABSHeroView(entry: entry).padding(WidgetInsets.content), background: absBG)
-        try render("abs-dense", ABSDenseView(entry: entry).padding(WidgetInsets.content), background: absBG)
-        try render("plex-dense", PlexDenseView(entry: entry).padding(WidgetInsets.content), background: plexBG)
-        // Accented rendering (home screen tint).
-        try render("abs-dense-accented",
-                   ABSDenseView(entry: entry).padding(WidgetInsets.content)
-                       .environment(\.widgetRenderingMode, .accented),
-                   background: absBG)
-        try render("plex-dense-accented",
-                   PlexDenseView(entry: entry).padding(WidgetInsets.content)
-                       .environment(\.widgetRenderingMode, .accented),
-                   background: plexBG)
-
         // Approved spec layouts. ABS: 1, 3, 6, 0 active. Plex: 1, 4, 6, 0 playing. Each with 5 recents.
         for active in [1, 2, 3, 4, 6, 0] {
             let absEntry = FeedEntry(date: Date(), feed: try makeSpecFeed(reading: active, playing: 0), images: images)

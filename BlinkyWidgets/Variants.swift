@@ -61,6 +61,8 @@ struct PlexGroup: Identifiable {
 
 /// "S1E3" for one episode, "S1E1 – S1E3" for a range, "" when there are no episode numbers.
 func tileEpisodeText(_ b: PlexBucket) -> String {
+    // Movies show the release year on this line, when the feed has one.
+    if !b.isEpisode { return b.first.year.map { String($0) } ?? "" }
     guard let lo = b.low, let hi = b.high else { return "" }
     return lo == hi ? episodeLabel(lo) : "\(episodeLabel(lo)) – \(episodeLabel(hi))"
 }

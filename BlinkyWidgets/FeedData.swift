@@ -56,6 +56,8 @@ struct PlexItem: Decodable {
     let progress: String?
     let posterPath: String?
     let watchedAt: Double?
+    /// Release year (movies only, when the feed has one).
+    let year: Int?
 }
 
 struct LoadedFeed {

@@ -31,6 +31,13 @@ struct HighlightsProvider: TimelineProvider {
         completion(HighlightEntry(date: .now, quote: nil, count: 0))
     }
 
+    /// The next local midnight, so the quote changes once a day.
+    static func nextMidnight() -> Date {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: .now)
+        return calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? .now.addingTimeInterval(86400)
+    }
+
     /// Downloads the book cover at the URL from the feed; nil when there is no URL or the download fails.
     static func coverData(for quote: QuoteItem?) async -> Data? {
         guard let text = quote?.coverUrl, let url = URL(string: text) else { return nil }
@@ -45,7 +52,8 @@ struct HighlightsProvider: TimelineProvider {
             // Each timeline build picks a new random quote, so a refresh tap shows another one.
             let pick = quotes.randomElement()
             let cover = await Self.coverData(for: pick)
-            let next = Date.now.addingTimeInterval(15 * 60)
+            // Refreshes once a day, at the next local midnight. The refresh button still reloads on demand.
+            let next = Self.nextMidnight()
             // Same refresh flash as the other widgets: read the tap flag without clearing it,
             // so ABS and Plex keep their own flash.
             let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)

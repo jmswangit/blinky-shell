@@ -6,5 +6,6 @@ struct HomepageWidgets: WidgetBundle {
     var body: some Widget {
         ABSLayoutWidget()
         PlexLayoutWidget()
+        HighlightsLayoutWidget()
     }
 }

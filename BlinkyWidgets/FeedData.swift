@@ -16,6 +16,17 @@ struct FeedData: Decodable {
     let updatedAt: String?
     let audiobooks: AudiobookFeed?
     let plex: PlexFeed?
+    /// Hardcover reading-journal quotes, newest first. Absent in feeds from older servers.
+    let quotes: [QuoteItem]?
+}
+
+/// One Hardcover quote for the Highlights widget.
+struct QuoteItem: Decodable {
+    let text: String
+    let bookTitle: String?
+    let author: String?
+    let quoteId: Int?
+    let bookId: Int?
 }
 
 struct AudiobookFeed: Decodable {

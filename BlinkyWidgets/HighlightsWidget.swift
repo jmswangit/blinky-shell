@@ -59,7 +59,7 @@ struct HighlightsProvider: TimelineProvider {
             let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
             if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
                 let dim = HighlightEntry(date: .now, quote: pick, count: quotes.count, coverData: cover, pulsing: true)
-                let normal = HighlightEntry(date: .now.addingTimeInterval(2.0), quote: pick, count: quotes.count, coverData: cover)
+                let normal = HighlightEntry(date: .now.addingTimeInterval(4.0), quote: pick, count: quotes.count, coverData: cover)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
             } else {
                 let entry = HighlightEntry(date: loaded.fetchedAt, quote: pick, count: quotes.count, coverData: cover)

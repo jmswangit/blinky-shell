@@ -82,7 +82,7 @@ struct HardcoverReadingProvider: TimelineProvider {
             let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
             if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
                 let dim = HardcoverReadingEntry(date: .now, feed: hardcover, covers: covers, pulsing: true)
-                let normal = HardcoverReadingEntry(date: .now.addingTimeInterval(2.0), feed: hardcover, covers: covers)
+                let normal = HardcoverReadingEntry(date: .now.addingTimeInterval(4.0), feed: hardcover, covers: covers)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
             } else {
                 let entry = HardcoverReadingEntry(date: loaded.fetchedAt, feed: hardcover, covers: covers)

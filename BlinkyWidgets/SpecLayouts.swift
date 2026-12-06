@@ -54,9 +54,13 @@ struct SpecRefresh: View {
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white.opacity(dimmed ? 0.35 : 0.8))
-                .animation(.easeInOut(duration: 0.8), value: dimmed)
+                .animation(.easeInOut(duration: 1.6), value: dimmed)
                 .frame(width: 20, height: 20)
                 .background(Circle().fill(Color.white.opacity(0.1)))
+                // 44 pt tap target; the negative padding keeps the 20 pt layout footprint.
+                .padding(12)
+                .contentShape(Rectangle())
+                .padding(-12)
         }
         .buttonStyle(.plain)
     }

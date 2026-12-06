@@ -18,6 +18,29 @@ struct FeedData: Decodable {
     let plex: PlexFeed?
     /// Hardcover reading-journal quotes, newest first. Absent in feeds from older servers.
     let quotes: [QuoteItem]?
+    /// Beszel host stats for blinky-ubuntu; nil when the server has no fresh reading.
+    let beszel: BeszelFeed?
+}
+
+/// Beszel host stats, as the widget server passes them through (values are display strings).
+struct BeszelFeed: Decodable {
+    let status: String?
+    let cpu: String?
+    let cpuTemp: String?
+    let memory: String?
+    let disk: String?
+    let network: String?
+    let temps: [BeszelTemp]?
+
+    enum CodingKeys: String, CodingKey {
+        case status, cpu, memory, disk, network, temps
+        case cpuTemp = "cpu_temp"
+    }
+}
+
+struct BeszelTemp: Decodable {
+    let name: String
+    let value: String
 }
 
 /// One Hardcover quote for the Highlights widget.

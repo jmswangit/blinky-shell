@@ -7,5 +7,6 @@ struct HomepageWidgets: WidgetBundle {
         ABSLayoutWidget()
         PlexLayoutWidget()
         HighlightsLayoutWidget()
+        BeszelLayoutWidget()
     }
 }

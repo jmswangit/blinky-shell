@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.55",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.55/BlinkyShell-unsigned.ipa",
+          "size": 1990929,
+          "minOSVersion": "17.0",
+          "sha256": "75ad33521b388dde3e19a4c6dc14974fe37f22fbdc591eb482321f87eba5df0d",
+          "localizedDescription": "Homepage 1.1.55: refresh tap target 96 pt square around the icon."
+        },
+        {
           "version": "1.1.54",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.54/BlinkyShell-unsigned.ipa",

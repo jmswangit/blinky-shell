@@ -48,9 +48,29 @@ struct HardcoverReadingProvider: TimelineProvider {
         completion(placeholder(in: context))
     }
 
+    /// The timeline must always return. If the feed load is slow, use the saved feed, or an
+    /// empty frame that says "Waiting for data". A load that never returns leaves the grey placeholder.
+    static func loadWithDeadline(seconds: Double = 12) async -> LoadedFeed {
+        await withCheckedContinuation { (continuation: CheckedContinuation<LoadedFeed, Never>) in
+            let gate = NSLock()
+            var finished = false
+            let finish: (LoadedFeed) -> Void = { value in
+                gate.lock()
+                defer { gate.unlock() }
+                guard !finished else { return }
+                finished = true
+                continuation.resume(returning: value)
+            }
+            Task { finish(await FeedLoader.load()) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + seconds) {
+                finish(FeedLoader.cached() ?? LoadedFeed(feed: nil, images: [:], fetchedAt: .now))
+            }
+        }
+    }
+
     func getTimeline(in context: Context, completion: @escaping (Timeline<HardcoverReadingEntry>) -> Void) {
         Task {
-            let loaded = await FeedLoader.load()
+            let loaded = await Self.loadWithDeadline()
             let hardcover = loaded.feed?.hardcover
             var covers: [Data?] = []
             for book in (hardcover?.reading ?? []).prefix(1) {

@@ -134,6 +134,19 @@ enum FeedLoader {
     private static let cacheKey = "lastGoodFeed"
     private static let cacheTimeKey = "lastGoodFeedAt"
 
+    /// The last good feed saved on this device, or nil when none has loaded yet.
+    static func cached() -> LoadedFeed? {
+        guard
+            let raw = UserDefaults.standard.data(forKey: cacheKey),
+            let feed = try? JSONDecoder().decode(FeedData.self, from: raw)
+        else { return nil }
+        return LoadedFeed(
+            feed: feed,
+            images: [:],
+            fetchedAt: Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: cacheTimeKey))
+        )
+    }
+
     static func load() async -> LoadedFeed {
         let feed: FeedData
         let fetchedAt: Date

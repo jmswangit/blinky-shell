@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.24",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.24/BlinkyShell-unsigned.ipa",
+          "size": 1959320,
+          "minOSVersion": "17.0",
+          "sha256": "2ebaa38b9e1fa67df75c72a5b87e14b1cb99c4fa050aed553a6a378837f67d5f",
+          "localizedDescription": "Widgets rebuilt on WidgetKit: ABS and Plex layouts from spec v15, tinted and accented rendering, Plex nothing-playing posters, ABS one-hour window."
+        },
+        {
           "version": "1.1.23",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.23/BlinkyShell-unsigned.ipa",

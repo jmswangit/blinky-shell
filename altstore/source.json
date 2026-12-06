@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.38",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.38/BlinkyShell-unsigned.ipa",
+          "size": 1911061,
+          "minOSVersion": "17.0",
+          "sha256": "ccef2529c3eb17d0e15602b3726a873d9b966fdcb5f7d602802c495d27b6ea8c",
+          "localizedDescription": "Highlights: book title fits (bold, up to 2 lines, shrinks to 10 pt before truncating) in medium and large. Quote shows up to 6 lines in all sizes, shrinking before it truncates. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.37",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.37/BlinkyShell-unsigned.ipa",

@@ -3,12 +3,12 @@ import UIKit
 import WidgetKit
 
 // Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
-// Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 26 pt bottom insets (v16d).
-// Vertical: top 26, header 20, gap 4, rows 286, gap 6, footer 14, bottom 26 = 382.
+// Canvas 364x382. Content box 324 wide after 20 pt side, 30 pt top, 30 pt bottom insets (v16e).
+// Vertical: top 30, header 20, gap 4, rows 278, gap 6, footer 14, bottom 30 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 26, leading: 16, bottom: 26, trailing: 16)
-    static let rowsHeight: CGFloat = 286
+    static let insets = EdgeInsets(top: 30, leading: 20, bottom: 30, trailing: 20)
+    static let rowsHeight: CGFloat = 278
     static let rowGap: CGFloat = 6
     static let sectionGap: CGFloat = 4
     static let headerHeight: CGFloat = 20
@@ -282,7 +282,7 @@ struct SpecABSView: View {
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
         // v16d: 96 pt covers for 1–3 listeners, 76 pt for 4–6.
-        let side: CGFloat = reading.count <= 3 ? 96 : 76
+        let side: CGFloat = reading.count <= 3 ? 88 : 76
         let blockHeight: CGFloat = rows.count > 1 ? 2 * (side + 15) + 6 : side + 15
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -335,9 +335,9 @@ struct SpecABSView: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 78, height: 12)
+                .frame(width: 76, height: 12)
         }
-        .frame(width: 78)
+        .frame(width: 76)
     }
 }
 
@@ -387,9 +387,9 @@ struct SpecPlexView: View {
     private func plexGrid(_ count: Int) -> (cols: Int, w: CGFloat, h: CGFloat) {
         switch count {
         case 0, 1, 2, 3: return (max(count, 1), 92, 138)
-        case 4: return (4, 78, 117)
-        case 5: return (5, 61, 92)
-        default: return (6, 50, 75)
+        case 4: return (4, 76, 114)
+        case 5: return (5, 60, 90)
+        default: return (6, 48, 72)
         }
     }
 
@@ -439,7 +439,7 @@ struct SpecPlexView: View {
                         Image(uiImage: icon)
                             .renderingMode(.template)
                             .resizable()
-                            .frame(width: 14, height: 14)
+                            .frame(width: 7, height: 7)
                             .foregroundStyle(.white)
                     }
                 }
@@ -456,31 +456,27 @@ struct SpecPlexView: View {
                 plexRecentTile(group)
             }
         }
-        .frame(height: 102, alignment: .top)
+        .frame(height: 92, alignment: .top)
     }
 
+    /// v16e recents: no titles. Poster 43×64, episode line, user. 76 pt wide, 92 pt tall.
     private func plexRecentTile(_ group: PlexGroup) -> some View {
         VStack(alignment: .center, spacing: 2) {
             SpecArt(image: remoteImage(group.poster, in: entry.images),
                     width: 43, height: 64, radius: 6,
                     badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
-            Text(group.title)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .frame(width: 78, height: 12)
             Text(group.episodeText)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.plex)
                 .lineLimit(1)
-                .frame(width: 78, height: 12)
+                .frame(width: 76, height: 12)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 78, height: 12)
+                .frame(width: 76, height: 12)
         }
-        .frame(width: 78)
+        .frame(width: 76)
     }
 
     // MARK: Nothing playing (v15): no mosaic. Every recent poster 58×87, rows of 3, newest first.

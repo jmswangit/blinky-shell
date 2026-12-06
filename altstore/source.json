@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.26",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.26/BlinkyShell-unsigned.ipa",
+          "size": 1959451,
+          "minOSVersion": "17.0",
+          "sha256": "587e457678830b4ff9eaa80a941c11238eadaca32d9aee5b6e9978243a4d33aa",
+          "localizedDescription": "Plex active cards: time badge removed. Rest as 1.1.25: v16b fit, ABS 3-minute badge, 8 ABS recents, 6-listener cap."
+        },
+        {
           "version": "1.1.25",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.25/BlinkyShell-unsigned.ipa",

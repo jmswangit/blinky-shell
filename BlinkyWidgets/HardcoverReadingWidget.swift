@@ -20,9 +20,13 @@ func hardcoverReadingHandoff(_ link: String) -> URL? {
 }
 
 /// Downloads a book cover; nil when there is no URL or the download fails.
+// Short timeout: a slow cover must not stall the timeline (the widget then never gets an entry).
 private func hardcoverCoverData(_ text: String?) async -> Data? {
     guard let text, let url = URL(string: text) else { return nil }
-    guard let result = try? await URLSession.shared.data(from: url) else { return nil }
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 5
+    guard let result = try? await URLSession.shared.data(for: request) else { return nil }
+    guard (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
     return result.0
 }
 
@@ -90,7 +94,12 @@ struct SpecHardcoverReadingView: View {
 
     @ViewBuilder
     private var goalBlock: some View {
-        if let goal = entry.feed?.goal, let target = goal.target, target > 0 {
+        if entry.feed == nil {
+            Text("Waiting for data")
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(VPal.sub)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let goal = entry.feed?.goal, let target = goal.target, target > 0 {
             let progress = goal.progress ?? 0
             let fraction = min(1, max(0, Double(progress) / Double(target)))
             VStack(alignment: .leading, spacing: 6) {

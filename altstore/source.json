@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.44",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.44/BlinkyShell-unsigned.ipa",
+          "size": 1945371,
+          "minOSVersion": "17.0",
+          "sha256": "3ff4e6337dcb30567aeb217013e5efbd56f2dbbbb34f6f6aba8e1d0e5f0ffc86",
+          "localizedDescription": "New Beszel widget: host stats for blinky-ubuntu (CPU, memory, disk, network, temperatures); tap opens the Beszel page in Homepage's main web view. Highlights refreshes once a day; the refresh button still works. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.43",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.43/BlinkyShell-unsigned.ipa",

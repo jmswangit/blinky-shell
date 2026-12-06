@@ -3,12 +3,12 @@ import UIKit
 import WidgetKit
 
 // Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
-// Canvas 364x382. Content box 328 wide after 18 pt side, 20 pt top, 20 pt bottom insets.
-// Vertical: top 20, header 20, gap 2, rows 302, gap 4, footer 14, bottom 20 = 382.
+// Canvas 364x382. Content box 316 wide after 24 pt side, 30 pt top, 30 pt bottom insets (v16f).
+// Vertical: top 30, header 20, gap 2, rows 282, gap 4, footer 14, bottom 30 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 20, leading: 18, bottom: 20, trailing: 18)
-    static let rowsHeight: CGFloat = 302
+    static let insets = EdgeInsets(top: 30, leading: 24, bottom: 30, trailing: 24)
+    static let rowsHeight: CGFloat = 282
     static let rowGap: CGFloat = 6
     static let sectionGap: CGFloat = 2
     static let headerHeight: CGFloat = 20
@@ -442,7 +442,7 @@ struct SpecPlexView: View {
                         Image(uiImage: icon)
                             .renderingMode(.template)
                             .resizable()
-                            .frame(width: 7, height: 7)
+                            .frame(width: 10.5, height: 10.5)
                             .foregroundStyle(.white)
                     }
                 }

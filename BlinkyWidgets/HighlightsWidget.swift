@@ -112,7 +112,7 @@ struct SpecHighlightsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack(alignment: .center, spacing: 10) {
                 cover(width: 44, height: 66)
-                attribution(quote, titleStyle: .subheadline, authorStyle: .subheadline, lineLimit: 2)
+                attribution(quote, titleStyle: .subheadline, authorStyle: .subheadline, lineLimit: 2, fitTitlePoints: 15)
             }
         }
     }
@@ -129,7 +129,7 @@ struct SpecHighlightsView: View {
                         .lineLimit(4)
                         .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    attribution(quote, titleStyle: .caption, authorStyle: .caption2, lineLimit: 1)
+                    attribution(quote, titleStyle: .caption, authorStyle: .caption2, lineLimit: 1, fitTitlePoints: 12)
                 }
             }
         }
@@ -162,13 +162,23 @@ struct SpecHighlightsView: View {
 
     /// Bold book title and author line. The author is the Author role only;
     /// the server sends "Unknown Author" when a book has none.
-    private func attribution(_ quote: QuoteItem, titleStyle: Font.TextStyle, authorStyle: Font.TextStyle, lineLimit: Int) -> some View {
+    /// `fitTitlePoints` (medium and large): the title starts at that size, wraps to up to 2 lines and
+    /// shrinks to fit, down to a 10 pt floor. Without it the title uses `titleStyle` as before.
+    private func attribution(_ quote: QuoteItem, titleStyle: Font.TextStyle, authorStyle: Font.TextStyle, lineLimit: Int, fitTitlePoints: CGFloat? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let title = quote.bookTitle, !title.isEmpty {
-                Text(title)
-                    .font(.system(titleStyle, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .lineLimit(lineLimit)
+                if let points = fitTitlePoints {
+                    Text(title)
+                        .font(.system(size: points, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(2)
+                        .minimumScaleFactor(10 / points)
+                } else {
+                    Text(title)
+                        .font(.system(titleStyle, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(lineLimit)
+                }
             }
             Text((quote.author ?? "").isEmpty ? "Unknown Author" : quote.author ?? "")
                 .font(.system(authorStyle))

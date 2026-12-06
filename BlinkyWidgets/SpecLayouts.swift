@@ -572,6 +572,7 @@ struct ABSLayoutWidget: Widget {
                     SpecABSView(entry: entry).padding(SpecMetrics.insets)
                 }
             }
+            .refreshDimming()
             .containerBackground(VPal.absBG, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf")
@@ -594,6 +595,7 @@ struct PlexLayoutWidget: Widget {
                     SpecPlexView(entry: entry).padding(SpecMetrics.insets)
                 }
             }
+            .refreshDimming()
             .containerBackground(VPal.plexBG, for: .widget)
         }
         .configurationDisplayName("Plex")

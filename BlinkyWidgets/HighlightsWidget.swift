@@ -225,6 +225,7 @@ struct HighlightsLayoutWidget: Widget {
                     SpecHighlightsView(entry: entry)
                 }
             }
+            .refreshDimming()
             .containerBackground(HighlightsPal.background, for: .widget)
         }
         .configurationDisplayName("Highlights")

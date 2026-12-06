@@ -121,6 +121,7 @@ struct BeszelLayoutWidget: Widget {
                     SpecBeszelView(entry: entry).padding(SpecMetrics.insets)
                 }
             }
+            .refreshDimming()
             .containerBackground(BeszelPal.background, for: .widget)
         }
         .configurationDisplayName("Beszel")

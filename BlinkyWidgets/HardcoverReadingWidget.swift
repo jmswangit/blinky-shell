@@ -211,6 +211,7 @@ struct HardcoverReadingLayoutWidget: Widget {
                     SpecHardcoverReadingView(entry: entry).padding(14)
                 }
             }
+            .refreshDimming()
             .containerBackground(HardcoverReadPal.background, for: .widget)
         }
         .configurationDisplayName("Hardcover Reading")
@@ -234,6 +235,7 @@ struct HardcoverReading2LayoutWidget: Widget {
                     SpecHardcoverReadingView(entry: entry).padding(14)
                 }
             }
+            .refreshDimming()
             .containerBackground(HardcoverReadPal.background, for: .widget)
         }
         .configurationDisplayName("Hardcover 2")

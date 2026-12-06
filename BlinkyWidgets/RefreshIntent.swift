@@ -26,3 +26,16 @@ struct RefreshButton: View {
         .buttonStyle(.plain)
     }
 }
+
+extension View {
+    /// Dims the widget from the refresh tap until the new data appears (iOS 17+).
+    /// A no-op on earlier systems.
+    @ViewBuilder
+    func refreshDimming() -> some View {
+        if #available(iOS 17.0, *) {
+            self.invalidatableContent()
+        } else {
+            self
+        }
+    }
+}

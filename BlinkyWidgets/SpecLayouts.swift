@@ -90,6 +90,8 @@ struct SpecHeader: View {
             SpecRefresh(dimmed: dimmed)
         }
         .frame(height: SpecMetrics.headerHeight)
+        // v16d header margins: 4 pt off the logo's left edge and the refresh button's right edge.
+        .padding(.horizontal, 4)
     }
 }
 

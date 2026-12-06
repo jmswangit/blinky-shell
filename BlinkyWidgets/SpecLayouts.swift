@@ -446,7 +446,7 @@ struct SpecPlexView: View {
                         .layoutPriority(1)
                 }
             }
-            .frame(width: w, height: 12, alignment: .leading)
+            .frame(width: w, height: 12, alignment: .center)
         }
         .frame(width: w)
     }

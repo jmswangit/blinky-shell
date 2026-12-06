@@ -31,9 +31,11 @@ struct BeszelFeed: Decodable {
     let disk: String?
     let network: String?
     let temps: [BeszelTemp]?
+    /// ISO 8601 time of the reading the widget server holds.
+    let fetchedAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case status, cpu, memory, disk, network, temps
+        case status, cpu, memory, disk, network, temps, fetchedAt
         case cpuTemp = "cpu_temp"
     }
 }

@@ -160,13 +160,13 @@ struct SpecHighlightsView: View {
         }
     }
 
-    /// Book title (semibold) and author line, as Softcover. The author is the Author role only;
+    /// Bold book title and author line. The author is the Author role only;
     /// the server sends "Unknown Author" when a book has none.
     private func attribution(_ quote: QuoteItem, titleStyle: Font.TextStyle, authorStyle: Font.TextStyle, lineLimit: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let title = quote.bookTitle, !title.isEmpty {
                 Text(title)
-                    .font(.system(titleStyle, weight: .semibold))
+                    .font(.system(titleStyle, weight: .bold))
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(lineLimit)
             }

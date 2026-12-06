@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.42",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.42/BlinkyShell-unsigned.ipa",
+          "size": 1915388,
+          "minOSVersion": "17.0",
+          "sha256": "833c9a9aadea9a7d093af9e9b584f537b8e9363b2335694159f853980a115adb",
+          "localizedDescription": "Highlights: tapping the widget opens Homepage, which opens the book's notes and quotes page in the Hardcover app. Only Hardcover links are opened. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.41",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.41/BlinkyShell-unsigned.ipa",

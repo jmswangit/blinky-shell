@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.51",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.51/BlinkyShell-unsigned.ipa",
+          "size": 1989430,
+          "minOSVersion": "17.0",
+          "sha256": "c91cdc0ea49610bb227b79ab5f655452ef746b66b0587902dd5d486bd7237496",
+          "localizedDescription": "Homepage 1.1.51: widgets dim from the refresh tap until new data appears (iOS 17+)."
+        },
+        {
           "version": "1.1.50",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.50/BlinkyShell-unsigned.ipa",

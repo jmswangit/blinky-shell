@@ -202,6 +202,31 @@ struct SpecArt: View {
 
 // MARK: - ABS (v15)
 
+/// "user · pct%" caption. The percentage is never cut: the user name shrinks (then truncates
+/// only if it still doesn't fit), and the percentage keeps its full width.
+struct SpecUserPercent: View {
+    let user: String
+    let percent: String
+    let width: CGFloat
+    var weight: Font.Weight = .medium
+    var color: Color = VPal.sub
+    var alignment: Alignment = .leading
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(vName(user))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(" · \(percent)")
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .font(.system(size: 10, weight: weight))
+        .foregroundStyle(color)
+        .frame(width: width, height: 12, alignment: alignment)
+    }
+}
+
 struct SpecABSView: View {
     let entry: FeedEntry
 
@@ -266,11 +291,7 @@ struct SpecABSView: View {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
                     width: 74, height: 74, radius: 6,
                     badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
-            Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(VPal.sub)
-                .lineLimit(1)
-                .frame(width: 74, height: 12, alignment: .leading)
+            SpecUserPercent(user: item.user, percent: SpecText.percent(item.progress), width: 74)
                 .padding(.top, 2)
         }
         .frame(width: 74)
@@ -300,11 +321,7 @@ struct SpecABSView: View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(book.coverPath, in: entry.images),
                     width: side, height: side, radius: 10, badge: specActiveBadge(book.lastUpdate))
-            Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(VPal.sub)
-                .lineLimit(1)
-                .frame(width: side, height: 12, alignment: .leading)
+            SpecUserPercent(user: book.user, percent: SpecText.percent(book.progress), width: side)
         }
         .frame(width: side)
     }
@@ -331,11 +348,8 @@ struct SpecABSView: View {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
                     width: 64, height: 64, radius: 6,
                     badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
-            Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .frame(width: 74, height: 12)
+            SpecUserPercent(user: item.user, percent: SpecText.percent(item.progress), width: 74,
+                            weight: .semibold, color: .white, alignment: .center)
         }
         .frame(width: 74)
     }
@@ -538,14 +552,27 @@ struct SpecPlexView: View {
 
 // MARK: - Widgets
 
+/// homepage://page?url=<percent-encoded page URL>. Homepage opens the page in an in-app web view.
+func specPageURL(_ page: String) -> URL? {
+    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+    guard let encoded = page.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+    return URL(string: "homepage://page?url=\(encoded)")
+}
+
 struct ABSLayoutWidget: Widget {
     let kind = "ABSLayoutWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
-            SpecABSView(entry: entry)
-                .padding(SpecMetrics.insets)
-                .containerBackground(VPal.absBG, for: .widget)
+            // Tap opens the Audiobookshelf page inside Homepage.
+            Group {
+                if let url = specPageURL("http://blinky-ubuntu:13378/") {
+                    Link(destination: url) { SpecABSView(entry: entry).padding(SpecMetrics.insets) }
+                } else {
+                    SpecABSView(entry: entry).padding(SpecMetrics.insets)
+                }
+            }
+            .containerBackground(VPal.absBG, for: .widget)
         }
         .configurationDisplayName("Audiobookshelf")
         .description("Everyone listening now, and recent books.")
@@ -559,9 +586,15 @@ struct PlexLayoutWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
-            SpecPlexView(entry: entry)
-                .padding(SpecMetrics.insets)
-                .containerBackground(VPal.plexBG, for: .widget)
+            // Tap opens the Plex page inside Homepage.
+            Group {
+                if let url = specPageURL("http://blinky-ubuntu:32400/") {
+                    Link(destination: url) { SpecPlexView(entry: entry).padding(SpecMetrics.insets) }
+                } else {
+                    SpecPlexView(entry: entry).padding(SpecMetrics.insets)
+                }
+            }
+            .containerBackground(VPal.plexBG, for: .widget)
         }
         .configurationDisplayName("Plex")
         .description("Everyone watching now, and recent watches.")

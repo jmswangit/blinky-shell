@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.33",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.33/BlinkyShell-unsigned.ipa",
+          "size": 1874619,
+          "minOSVersion": "17.0",
+          "sha256": "ddd1037c2ca21e962345e36582f38226a9359e0473cbd63201c35a21718b45d0",
+          "localizedDescription": "ABS and Plex spec layouts only; legacy widgets removed. Margins 24 sides, 30 top/bottom. Plex state icons 11 pt; 12-hour footer time."
+        },
+        {
           "version": "1.1.32",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.32/BlinkyShell-unsigned.ipa",

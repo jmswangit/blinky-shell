@@ -27,6 +27,8 @@ struct QuoteItem: Decodable {
     let author: String?
     let quoteId: Int?
     let bookId: Int?
+    /// Book cover image URL from Hardcover; nil when the book has no cover.
+    let coverUrl: String?
 }
 
 struct AudiobookFeed: Decodable {

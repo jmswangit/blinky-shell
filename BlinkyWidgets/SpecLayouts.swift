@@ -3,12 +3,12 @@ import UIKit
 import WidgetKit
 
 // Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
-// Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 18 pt bottom insets.
-// Vertical: top 26, header 20, gap 4, rows 290, gap 10, footer 14, bottom 18 = 382.
+// Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 26 pt bottom insets (v16d).
+// Vertical: top 26, header 20, gap 4, rows 282, gap 10, footer 14, bottom 26 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 26, leading: 16, bottom: 18, trailing: 16)
-    static let rowsHeight: CGFloat = 290
+    static let insets = EdgeInsets(top: 26, leading: 16, bottom: 26, trailing: 16)
+    static let rowsHeight: CGFloat = 282
     static let rowGap: CGFloat = 6
     static let sectionGap: CGFloat = 4
     static let headerHeight: CGFloat = 20
@@ -120,7 +120,7 @@ struct SpecNoData: View {
 
 enum SpecFrame {
     static let gap: CGFloat = 6
-    static let recentsGap: CGFloat = 8
+    static let recentsGap: CGFloat = 12
 }
 
 /// Splits a list into rows of `size`.
@@ -270,7 +270,7 @@ struct SpecABSView: View {
     /// 80 pt covers (v16c), 3 per row, wrapping to a second row. One row is 95 pt; two rows are 196 pt. At most 6.
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
-        let blockHeight: CGFloat = rows.count > 1 ? 196 : 95
+        let blockHeight: CGFloat = rows.count > 1 ? 188 : 91
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
@@ -286,14 +286,14 @@ struct SpecABSView: View {
     private func absCover(_ book: ReadingItem) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(book.coverPath, in: entry.images),
-                    width: 80, height: 80, radius: 10, badge: specActiveBadge(book.lastUpdate))
+                    width: 76, height: 76, radius: 10, badge: specActiveBadge(book.lastUpdate))
             Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 80, height: 12, alignment: .leading)
+                .frame(width: 76, height: 12, alignment: .leading)
         }
-        .frame(width: 80)
+        .frame(width: 76)
     }
 
     /// Recents with active listeners: 2 rows of 4 when fewer than 4 are active, otherwise 1 row.
@@ -374,15 +374,15 @@ struct SpecPlexView: View {
     /// Returns columns, rows, poster width and height. Minimum poster 46 pt; 12 viewers is the cap.
     private func plexGrid(_ count: Int) -> (cols: Int, rows: Int, w: CGFloat, h: CGFloat) {
         switch count {
-        case 0, 1: return (1, 1, 96, 144)
-        case 2: return (2, 1, 96, 144)
-        case 3: return (3, 1, 96, 144)
+        case 0, 1: return (1, 1, 90, 135)
+        case 2: return (2, 1, 90, 135)
+        case 3: return (3, 1, 90, 135)
         case 4: return (4, 1, 78, 117)
         case 5: return (5, 1, 61, 92)
         case 6: return (6, 1, 50, 75)
-        case 7, 8: return (4, 2, 38, 57)
-        case 9, 10: return (5, 2, 38, 57)
-        default: return (6, 2, 38, 57)
+        case 7, 8: return (4, 2, 36, 54)
+        case 9, 10: return (5, 2, 36, 54)
+        default: return (6, 2, 36, 54)
         }
     }
 

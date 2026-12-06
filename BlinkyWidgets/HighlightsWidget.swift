@@ -189,11 +189,11 @@ struct SpecHighlightsView: View {
     }
 }
 
-/// Tap target for the whole widget: the book in the Hardcover app. Plain book link only (no user IDs).
+/// Tap target for the whole widget: the book's notes and quotes page in the Hardcover app.
 /// Nil, so no tap target, when the quote has no book slug.
 func highlightsTapURL(_ entry: HighlightEntry) -> URL? {
     guard let slug = entry.quote?.bookSlug, !slug.isEmpty else { return nil }
-    return URL(string: "hardcover://https://hardcover.app/books/\(slug)")
+    return URL(string: "hardcover://https://hardcover.app/books/\(slug)/journals/@Swan?events%5B%5D=quote&events%5B%5D=note")
 }
 
 struct HighlightsLayoutWidget: Widget {

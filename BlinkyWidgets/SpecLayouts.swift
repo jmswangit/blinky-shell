@@ -4,15 +4,15 @@ import WidgetKit
 
 // Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
 // Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 26 pt bottom insets (v16d).
-// Vertical: top 26, header 20, gap 4, rows 282, gap 10, footer 14, bottom 26 = 382.
+// Vertical: top 26, header 20, gap 4, rows 286, gap 6, footer 14, bottom 26 = 382.
 
 enum SpecMetrics {
     static let insets = EdgeInsets(top: 26, leading: 16, bottom: 26, trailing: 16)
-    static let rowsHeight: CGFloat = 282
+    static let rowsHeight: CGFloat = 286
     static let rowGap: CGFloat = 6
     static let sectionGap: CGFloat = 4
     static let headerHeight: CGFloat = 20
-    static let footerGap: CGFloat = 10
+    static let footerGap: CGFloat = 6
     static let footerHeight: CGFloat = 14
     static let moreHeight: CGFloat = 14
     /// Pitch of a 34 pt recent row including its gap.
@@ -90,8 +90,8 @@ struct SpecHeader: View {
             SpecRefresh(dimmed: dimmed)
         }
         .frame(height: SpecMetrics.headerHeight)
-        // v16d header margins: 4 pt off the logo's left edge and the refresh button's right edge.
-        .padding(.horizontal, 4)
+        // v16d header margins: 6 pt off the logo's left edge and the refresh button's right edge.
+        .padding(.horizontal, 6)
     }
 }
 
@@ -134,6 +134,15 @@ func specChunks<T>(_ items: [T], _ size: Int) -> [[T]] {
 func leadingPercent(_ text: String) -> String {
     guard let range = text.range(of: #"^\d{1,3}%"#, options: .regularExpression) else { return text }
     return String(text[range])
+}
+
+/// Plex state icon beside the percentage: play triangle for Direct Play, CPU for Transcode.
+/// Bootstrap glyphs (react-icons 5.3.0), white, 14 pt. Progress text carries "• Direct Play" or "• Transcoding".
+func plexStateIcon(_ progress: String?) -> UIImage? {
+    guard let progress else { return nil }
+    if progress.contains("Transcod") { return bundledImage("plex-state-transcode", "png") }
+    if progress.contains("Direct Play") { return bundledImage("plex-state-direct-play", "png") }
+    return nil
 }
 
 /// "S39E4" from an episode subtitle such as "Show - S39E4". Other subtitles (movies) pass through.
@@ -238,7 +247,7 @@ struct SpecABSView: View {
     /// v16c: 76 covers, tile 90. Max 9 covers (3 rows). Height: rows × 90 + (rows − 1) × 6. With 7 recents: 282.
     private var nothingGrid: some View {
         let rows = specChunks(Array(recents.prefix(9)), 3)
-        let height = CGFloat(rows.count) * 90 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
+        let height = CGFloat(rows.count) * 88 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
@@ -255,16 +264,16 @@ struct SpecABSView: View {
     private func absNothingTile(_ item: RecentItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
-                    width: 76, height: 76, radius: 6,
+                    width: 74, height: 74, radius: 6,
                     badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
             Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 76, height: 12, alignment: .leading)
+                .frame(width: 74, height: 12, alignment: .leading)
                 .padding(.top, 2)
         }
-        .frame(width: 76)
+        .frame(width: 74)
     }
 
     // MARK: Active (option B, unchanged)
@@ -302,8 +311,7 @@ struct SpecABSView: View {
 
     /// Recents with active listeners: 2 rows of 4 when fewer than 4 are active, otherwise 1 row.
     private var recentRows: some View {
-        // v16d: one row of 4 for every count; two rows (8) no longer fit beside 96 pt covers.
-        let rowCount = 1
+        let rowCount = (1...3).contains(reading.count) ? 2 : 1
         let rows = specChunks(Array(recents.prefix(4 * rowCount)), 4)
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -378,7 +386,7 @@ struct SpecPlexView: View {
     /// v16d: at most 6 viewers, one row. Poster size by shown count; 6 or more uses 50×75.
     private func plexGrid(_ count: Int) -> (cols: Int, w: CGFloat, h: CGFloat) {
         switch count {
-        case 0, 1, 2, 3: return (max(count, 1), 90, 135)
+        case 0, 1, 2, 3: return (max(count, 1), 92, 138)
         case 4: return (4, 78, 117)
         case 5: return (5, 61, 92)
         default: return (6, 50, 75)
@@ -391,7 +399,7 @@ struct SpecPlexView: View {
         let more = max(0, playing.count - 6)
         let g = plexGrid(min(playing.count, 6))
         let shown = Array(playing.prefix(6))
-        let blockHeight: CGFloat = g.h + 27 + (more > 0 ? 14 : 0)
+        let blockHeight: CGFloat = g.h + 27 + (more > 0 ? 18 : 0)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: SpecFrame.gap) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
@@ -404,7 +412,7 @@ struct SpecPlexView: View {
                     .foregroundStyle(VPal.sub)
                     .lineLimit(1)
                     .frame(height: 12, alignment: .leading)
-                    .padding(.top, 2)
+                    .padding(.top, 6)
             }
         }
         .frame(height: blockHeight, alignment: .top)
@@ -422,11 +430,20 @@ struct SpecPlexView: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .frame(width: w, height: 12, alignment: .leading)
-                Text("\(vName(item.user ?? "")) · \(leadingPercent(item.progress ?? ""))")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                    .frame(width: w, height: 12, alignment: .leading)
+                HStack(spacing: 4) {
+                    Text("\(vName(item.user ?? "")) · \(leadingPercent(item.progress ?? ""))")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(VPal.sub)
+                        .lineLimit(1)
+                    if let icon = plexStateIcon(item.progress) {
+                        Image(uiImage: icon)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 14, height: 14)
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: w, height: 12, alignment: .leading)
             }
         }
         .frame(width: w)

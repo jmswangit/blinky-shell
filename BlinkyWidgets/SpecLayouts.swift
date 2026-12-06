@@ -372,35 +372,36 @@ struct SpecPlexView: View {
 
     // MARK: Active (v14): grid chosen by count, captions under each poster, all viewers shown.
 
-    /// Grid for the active count (v16c: fits the 332 pt width and 296 pt rows height; 2-row blocks 186 pt).
-    /// Returns columns, rows, poster width and height. Minimum poster 46 pt; 12 viewers is the cap.
-    private func plexGrid(_ count: Int) -> (cols: Int, rows: Int, w: CGFloat, h: CGFloat) {
+    /// v16d: at most 6 viewers, one row. Poster size by shown count; 6 or more uses 50×75.
+    private func plexGrid(_ count: Int) -> (cols: Int, w: CGFloat, h: CGFloat) {
         switch count {
-        case 0, 1: return (1, 1, 90, 135)
-        case 2: return (2, 1, 90, 135)
-        case 3: return (3, 1, 90, 135)
-        case 4: return (4, 1, 78, 117)
-        case 5: return (5, 1, 61, 92)
-        case 6: return (6, 1, 50, 75)
-        case 7, 8: return (4, 2, 36, 54)
-        case 9, 10: return (5, 2, 36, 54)
-        default: return (6, 2, 36, 54)
+        case 0, 1, 2, 3: return (max(count, 1), 90, 135)
+        case 4: return (4, 78, 117)
+        case 5: return (5, 61, 92)
+        default: return (6, 50, 75)
         }
     }
 
-    /// Captions cost 27 pt under each poster: 3 pt gap and two 12 pt lines.
+    /// Captions cost 27 pt under each poster (3 pt gap, two 12 pt lines). Viewers beyond 6 add a
+    /// "+N more" line (14 pt) under the row.
     private var activeGrid: some View {
-        let g = plexGrid(playing.count)
-        let shown = Array(playing.prefix(g.cols * g.rows))
-        let rows = specChunks(shown, g.cols)
-        let blockHeight: CGFloat = g.rows == 1 ? g.h + 27 : 2 * (g.h + 27) + SpecFrame.gap
-        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: SpecFrame.gap) {
-                    ForEach(Array(row.enumerated()), id: \.offset) { _, item in
-                        plexActiveCell(item, w: g.w, h: g.h)
-                    }
+        let more = max(0, playing.count - 6)
+        let g = plexGrid(min(playing.count, 6))
+        let shown = Array(playing.prefix(6))
+        let blockHeight: CGFloat = g.h + 27 + (more > 0 ? 14 : 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: SpecFrame.gap) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
+                    plexActiveCell(item, w: g.w, h: g.h)
                 }
+            }
+            if more > 0 {
+                Text("+\(more) more")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+                    .frame(height: 12, alignment: .leading)
+                    .padding(.top, 2)
             }
         }
         .frame(height: blockHeight, alignment: .top)

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.46",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.46/BlinkyShell-unsigned.ipa",
+          "size": 1980698,
+          "minOSVersion": "17.0",
+          "sha256": "cf5289fdceb4a3a2bf29afebe9745177a0da993a2cfea7e3b2823689e77127d9",
+          "localizedDescription": "New Hardcover reading widget: yearly goal progress and books in progress with covers. Tap opens Hardcover through Homepage. Beszel, Highlights and ABS/Plex unchanged."
+        },
+        {
           "version": "1.1.45",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.45/BlinkyShell-unsigned.ipa",

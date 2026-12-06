@@ -3,16 +3,16 @@ import UIKit
 import WidgetKit
 
 // Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
-// Canvas 364x382. Content box 324 wide after 20 pt side, 30 pt top, 30 pt bottom insets (v16e).
-// Vertical: top 30, header 20, gap 4, rows 278, gap 6, footer 14, bottom 30 = 382.
+// Canvas 364x382. Content box 316 wide after 24 pt side, 30 pt top, 30 pt bottom insets (v16f).
+// Vertical: top 30, header 20, gap 2, rows 282, gap 4, footer 14, bottom 30 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 30, leading: 20, bottom: 30, trailing: 20)
-    static let rowsHeight: CGFloat = 278
+    static let insets = EdgeInsets(top: 30, leading: 24, bottom: 30, trailing: 24)
+    static let rowsHeight: CGFloat = 282
     static let rowGap: CGFloat = 6
-    static let sectionGap: CGFloat = 4
+    static let sectionGap: CGFloat = 2
     static let headerHeight: CGFloat = 20
-    static let footerGap: CGFloat = 6
+    static let footerGap: CGFloat = 4
     static let footerHeight: CGFloat = 14
     static let moreHeight: CGFloat = 14
     /// Pitch of a 34 pt recent row including its gap.
@@ -122,7 +122,7 @@ struct SpecNoData: View {
 
 enum SpecFrame {
     static let gap: CGFloat = 6
-    static let recentsGap: CGFloat = 12
+    static let recentsGap: CGFloat = 8
 }
 
 /// Splits a list into rows of `size`.
@@ -247,8 +247,8 @@ struct SpecABSView: View {
     /// v16c: 76 covers, tile 90. Max 9 covers (3 rows). Height: rows × 90 + (rows − 1) × 6. With 7 recents: 282.
     private var nothingGrid: some View {
         let rows = specChunks(Array(recents.prefix(9)), 3)
-        let height = CGFloat(rows.count) * 88 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
-        return VStack(alignment: .leading, spacing: SpecFrame.gap) {
+        let height = CGFloat(rows.count) * 88 + CGFloat(max(0, rows.count - 1)) * 4
+        return VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, item in
@@ -282,7 +282,7 @@ struct SpecABSView: View {
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
         // v16d: 96 pt covers for 1–3 listeners, 76 pt for 4–6.
-        let side: CGFloat = reading.count <= 3 ? 88 : 76
+        let side: CGFloat = reading.count <= 3 ? 96 : 74
         let blockHeight: CGFloat = rows.count > 1 ? 2 * (side + 15) + 6 : side + 15
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -335,9 +335,9 @@ struct SpecABSView: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 76, height: 12)
+                .frame(width: 74, height: 12)
         }
-        .frame(width: 76)
+        .frame(width: 74)
     }
 }
 
@@ -387,9 +387,9 @@ struct SpecPlexView: View {
     private func plexGrid(_ count: Int) -> (cols: Int, w: CGFloat, h: CGFloat) {
         switch count {
         case 0, 1, 2, 3: return (max(count, 1), 92, 138)
-        case 4: return (4, 76, 114)
-        case 5: return (5, 60, 90)
-        default: return (6, 48, 72)
+        case 4: return (4, 74, 111)
+        case 5: return (5, 58, 87)
+        default: return (6, 47, 70)
         }
     }
 
@@ -469,14 +469,14 @@ struct SpecPlexView: View {
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.plex)
                 .lineLimit(1)
-                .frame(width: 76, height: 12)
+                .frame(width: 74, height: 12)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 76, height: 12)
+                .frame(width: 74, height: 12)
         }
-        .frame(width: 76)
+        .frame(width: 74)
     }
 
     // MARK: Nothing playing (v15): no mosaic. Every recent poster 58×87, rows of 3, newest first.
@@ -485,7 +485,7 @@ struct SpecPlexView: View {
     /// Each tile is 105 + 2 + 36 = 143 pt; two rows with an 8 pt gap = 294 of 296 pt. Row width 310.
     private var nothingGrid: some View {
         let rows = specChunks(Array(groups.prefix(8)), 4)
-        let rowGap: CGFloat = 8
+        let rowGap: CGFloat = 4
         let tileHeight: CGFloat = 96 + 2 + 36
         let height = CGFloat(rows.count) * tileHeight + CGFloat(max(0, rows.count - 1)) * rowGap
         return VStack(alignment: .leading, spacing: rowGap) {

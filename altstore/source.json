@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.56",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.56/BlinkyShell-unsigned.ipa",
+          "size": 1991791,
+          "minOSVersion": "17.0",
+          "sha256": "7c520f022aeef55c71c033bf1ef215c82a5e4776a75aa6dde354a6986e303d14",
+          "localizedDescription": "Homepage 1.1.56: Plex active cards show season and episode."
+        },
+        {
           "version": "1.1.55",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.55/BlinkyShell-unsigned.ipa",

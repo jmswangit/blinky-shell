@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.35",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.35/BlinkyShell-unsigned.ipa",
+          "size": 1878396,
+          "minOSVersion": "17.0",
+          "sha256": "529d7ffe2a84bdce7a94c49f3865b3024a3b7783f8f22590ce197fefe889999a",
+          "localizedDescription": "Plex movies show the release year on the recents episode line. Recents user name sits right under the episode. Plex captions centered under posters. ABS unchanged."
+        },
+        {
           "version": "1.1.34",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.34/BlinkyShell-unsigned.ipa",

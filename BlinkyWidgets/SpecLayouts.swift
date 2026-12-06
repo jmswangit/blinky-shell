@@ -418,24 +418,19 @@ struct SpecPlexView: View {
         .frame(height: blockHeight, alignment: .top)
     }
 
-    /// Active card (v16g): poster, then "name · pct% •" and the state icon. No title line.
-    /// The name shrinks first; the percent, bullet and icon never truncate.
+    /// Active card (v16g): poster with the percent as a badge (bottom-right, like the time badge),
+    /// then "name • [icon]" under it. The name shrinks; nothing else truncates.
     private func plexActiveCell(_ item: PlexItem, w: CGFloat, h: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(item.posterPath, in: entry.images),
-                    width: w, height: h, radius: 10)
+                    width: w, height: h, radius: 10,
+                    badge: leadingPercent(item.progress ?? ""))
             HStack(spacing: 0) {
                 Text(vName(item.user ?? ""))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(VPal.sub)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Text(" · \(leadingPercent(item.progress ?? ""))")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(VPal.sub)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .layoutPriority(1)
                 if let icon = plexStateIcon(item.progress) {
                     Text(" •")
                         .font(.system(size: 10, weight: .medium))

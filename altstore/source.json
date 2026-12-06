@@ -470,11 +470,29 @@
       "developerName": "Feather contributors (Duo fork: Jacob Swan)",
       "subtitle": "Sideloader with iPhone Duo layout options",
       "localizedDescription": "Feather 2.9.0 with iPhone Duo support. Adds an iPhone Duo Layout app feature and an experimental Duo SDK Spoof option. Based on the upstream Feather project (GPL-3.0).",
-      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/feather-icon.png",
       "tintColor": "#06B6D4",
       "category": "utilities",
       "screenshots": [],
       "versions": [
+        {
+          "version": "2.9.0-duo.3",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/feather-duo/releases/download/v2.9.0-duo.3/Feather.ipa",
+          "size": 16426175,
+          "minOSVersion": "16.0",
+          "sha256": "9cde40106cecfb59c3d96fe54c00d142f2408f140186b79b5bca25ca212cd1c6",
+          "localizedDescription": "Feather Duo 2.9.0 (duo.3): Sign and Install button on Sources; full-width signed/imported Library on the inner display; bundle ID thewonderofyou.Feather."
+        },
+        {
+          "version": "2.9.0-duo.2",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/feather-duo/releases/download/v2.9.0-duo.2/Feather.ipa",
+          "size": 16124245,
+          "minOSVersion": "16.0",
+          "sha256": "d9ba924dfee43c1b40783f8c67e4e03ce595b929fe3f316dbbf3fb50826ed64f",
+          "localizedDescription": "Feather Duo 2.9.0 (duo.2): Sign and Install button on Sources; two-column Library on the iPhone Duo inner display."
+        },
         {
           "version": "2.9.0",
           "date": "2026-12-03",
@@ -483,69 +501,6 @@
           "minOSVersion": "16.0",
           "sha256": "76e7d890e7bf6f3fdcf7e4e5e51b425b24f02a60e9c26602cf0a9e245a60ad95",
           "localizedDescription": "Feather 2.9.0 Duo fork: iPhone Duo Layout toggle and experimental Duo SDK Spoof."
-        }
-      ],
-      "appPermissions": {
-        "entitlements": [],
-        "privacy": {}
-      }
-    },
-    {
-      "name": "Letterboxd (unofficial)",
-      "bundleIdentifier": "com.kobosh.letterboxd",
-      "developerName": "koboshchan (unofficial native client)",
-      "subtitle": "Unofficial native Letterboxd client",
-      "localizedDescription": "Unofficial native SwiftUI client for Letterboxd. Not affiliated with Letterboxd. Sign-in verified in the Simulator only.",
-      "tintColor": "#8E8E93",
-      "category": "social",
-      "appPermissions": {
-        "entitlements": [],
-        "privacy": {}
-      },
-      "screenshots": [],
-      "versions": [
-        {
-          "version": "1.0.1",
-          "date": "2026-12-04",
-          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/letterboxd-1.0.1-build2/Letterboxd.ipa",
-          "size": 8203559,
-          "sha256": "c408adc61da0f81da9184834b4655f77c66171f32167fedccd0476501864b59c",
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "1.0",
-          "date": "2026-12-04",
-          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/letterboxd-1.0.0-build1/Letterboxd.ipa",
-          "size": 8203460,
-          "sha256": "82534621c77a2075b8a228d1b0b7e66597558312b51964c605877eb90316c310",
-          "minOSVersion": "18.0"
-        }
-      ],
-      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/letterboxd-icon.png",
-      "versionDate": "2026-12-04",
-      "version": "1.0.1",
-      "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/letterboxd-1.0.1-build2/Letterboxd.ipa",
-      "size": 8203559
-    },
-    {
-      "name": "Softcover",
-      "bundleIdentifier": "komadori.Hardcover-Reading-Widget",
-      "developerName": "Jacob Swan (fork of komadorirobin/Softcover)",
-      "subtitle": "Hardcover reading companion for iPhone Duo",
-      "localizedDescription": "Softcover 1.2 fork build. The Reading Quote widget now draws from your whole Reading Journal instead of only the newest quotes, and Book Details lists only authors, not illustrators or cover artists.",
-      "iconURL": "https://raw.githubusercontent.com/jmswangit/blinky-shell/main/altstore/icon.png",
-      "tintColor": "#06B6D4",
-      "category": "utilities",
-      "screenshots": [],
-      "versions": [
-        {
-          "version": "1.2",
-          "date": "2026-12-05",
-          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/softcover-1.2-quotefix/Softcover-unsigned.ipa",
-          "size": 26122890,
-          "minOSVersion": "18.5",
-          "sha256": "3435de85992182960953c1a28880c25838a128e39b625e283d3ffa2f9dc25d6b",
-          "localizedDescription": "Quote widget samples the full journal; Book Details shows author credits only. Keychain access group is resolved on install, so Hardcover login and API key work after re-signing."
         }
       ],
       "appPermissions": {

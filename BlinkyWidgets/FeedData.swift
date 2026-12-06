@@ -20,6 +20,29 @@ struct FeedData: Decodable {
     let quotes: [QuoteItem]?
     /// Beszel host stats for blinky-ubuntu; nil when the server has no fresh reading.
     let beszel: BeszelFeed?
+    /// Hardcover reading goal and books in progress; nil until the server's first good load.
+    let hardcover: HardcoverFeed?
+}
+
+/// Hardcover yearly goal and books in progress, from the widget server (refreshed hourly).
+struct HardcoverFeed: Decodable {
+    let goal: HardcoverGoal?
+    let reading: [HardcoverBook]?
+    let fetchedAt: String?
+}
+
+struct HardcoverGoal: Decodable {
+    let target: Int?
+    let progress: Int?
+    let year: Int?
+}
+
+struct HardcoverBook: Decodable {
+    let title: String
+    let author: String?
+    let coverUrl: String?
+    /// Percent done, 0–100.
+    let percent: Int?
 }
 
 /// Beszel host stats, as the widget server passes them through (values are display strings).

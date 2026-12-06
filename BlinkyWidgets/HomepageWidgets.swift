@@ -8,5 +8,6 @@ struct HomepageWidgets: WidgetBundle {
         PlexLayoutWidget()
         HighlightsLayoutWidget()
         BeszelLayoutWidget()
+        HardcoverReadingLayoutWidget()
     }
 }

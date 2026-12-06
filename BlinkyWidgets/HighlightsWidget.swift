@@ -2,9 +2,9 @@ import SwiftUI
 import WidgetKit
 
 // Highlights widget: one random Hardcover reading-journal quote, in three sizes.
-// Large: 24 pt sides, 30 pt top and bottom (SpecMetrics.insets), same header as ABS and Plex,
-// quote under the header, book and author at the bottom. No time or footer.
-// Small and medium: 14 pt margins on all sides. Medium shows the book cover when the feed has one.
+// Layout follows Softcover's quote widget: quote-mark icon and refresh button in the top row
+// (no title, no count), system font, book cover thumbnail with title and author.
+// Large: 24 pt sides, 30 pt top and bottom (SpecMetrics.insets). Small and medium: 14 pt margins.
 
 enum HighlightsPal {
     static let accent = Color(hex: "e8c872")
@@ -68,94 +68,112 @@ struct SpecHighlightsView: View {
     private var isLarge: Bool { family == .systemLarge }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SpecHeader(title: "Highlights",
-                       trailing: isLarge && entry.count > 0 ? "\(entry.count) quotes" : "",
-                       color: HighlightsPal.accent,
-                       dimmed: entry.pulsing)
-                .padding(.bottom, isLarge ? SpecMetrics.sectionGap : 6)
-            content
+        Group {
+            if let quote = entry.quote {
+                switch family {
+                case .systemSmall: smallBody(quote)
+                case .systemMedium: mediumBody(quote)
+                default: largeBody(quote)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    topRow(icon: 18)
+                    Text("No quotes yet")
+                        .font(.system(.caption))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
         }
         .padding(isLarge ? SpecMetrics.insets : EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
     }
 
-    @ViewBuilder
-    private var content: some View {
-        if let quote = entry.quote {
-            switch family {
-            case .systemSmall: smallBody(quote)
-            case .systemMedium: mediumBody(quote)
-            default: largeBody(quote)
-            }
-        } else {
-            Text("No quotes yet")
-                .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundStyle(VPal.sub)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+    /// Softcover's top row: quote-mark icon left, refresh button right. No title, no count.
+    private func topRow(icon: CGFloat) -> some View {
+        HStack {
+            Image(systemName: "quote.opening")
+                .font(.system(size: icon))
+                .foregroundStyle(.white.opacity(0.8))
+                .accessibilityHidden(true)
+            Spacer()
+            SpecRefresh(dimmed: entry.pulsing)
         }
+        .frame(height: 22)
     }
 
     private func largeBody(_ quote: QuoteItem) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
+            topRow(icon: 28)
             Text(quote.text)
-                .font(.system(size: 17, weight: .medium, design: .rounded))
+                .font(.system(.title3))
                 .foregroundStyle(.white)
-                .lineLimit(11)
-                .minimumScaleFactor(0.6)
+                .lineLimit(12)
+                .minimumScaleFactor(0.65)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            attribution(quote, titleSize: 12, authorSize: 11, titleLines: 1)
-                .padding(.top, 8)
+            HStack(alignment: .center, spacing: 10) {
+                cover(width: 44, height: 66)
+                attribution(quote, titleStyle: .subheadline, authorStyle: .subheadline, lineLimit: 2)
+            }
         }
     }
 
     private func mediumBody(_ quote: QuoteItem) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            if let data = entry.coverData, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 56, height: 84)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(quote.text)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                attribution(quote, titleSize: 11, authorSize: 10, titleLines: 1)
-                    .padding(.top, 6)
+        VStack(alignment: .leading, spacing: 6) {
+            topRow(icon: 20)
+            HStack(alignment: .top, spacing: 12) {
+                cover(width: 56, height: 84)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(quote.text)
+                        .font(.system(.callout))
+                        .foregroundStyle(.white)
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    attribution(quote, titleStyle: .caption, authorStyle: .caption2, lineLimit: 1)
+                }
             }
         }
     }
 
     private func smallBody(_ quote: QuoteItem) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 6) {
+            topRow(icon: 16)
             Text(quote.text)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(.system(.caption))
                 .foregroundStyle(.white)
-                .lineLimit(7)
-                .minimumScaleFactor(0.6)
+                .lineLimit(8)
+                .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            attribution(quote, titleSize: 10, authorSize: 9, titleLines: 1)
-                .padding(.top, 4)
+            attribution(quote, titleStyle: .caption2, authorStyle: .caption2, lineLimit: 1)
         }
     }
 
-    /// Book title, then the Author-role author line ("Unknown Author" when the server sent none).
-    private func attribution(_ quote: QuoteItem, titleSize: CGFloat, authorSize: CGFloat, titleLines: Int) -> some View {
+    /// Book cover from the feed, or nothing when there is no cover (or the download failed).
+    @ViewBuilder
+    private func cover(width: CGFloat, height: CGFloat) -> some View {
+        if let data = entry.coverData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: width, height: height)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+        }
+    }
+
+    /// Book title (semibold) and author line, as Softcover. The author is the Author role only;
+    /// the server sends "Unknown Author" when a book has none.
+    private func attribution(_ quote: QuoteItem, titleStyle: Font.TextStyle, authorStyle: Font.TextStyle, lineLimit: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let title = quote.bookTitle, !title.isEmpty {
                 Text(title)
-                    .font(.system(size: titleSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(titleLines)
+                    .font(.system(titleStyle, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(lineLimit)
             }
             Text((quote.author ?? "").isEmpty ? "Unknown Author" : quote.author ?? "")
-                .font(.system(size: authorSize, weight: .medium, design: .rounded))
-                .foregroundStyle(VPal.sub)
-                .lineLimit(1)
+                .font(.system(authorStyle))
+                .foregroundStyle(.white.opacity(0.7))
+                .lineLimit(lineLimit)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

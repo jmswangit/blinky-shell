@@ -23,6 +23,8 @@ struct HighlightEntry: TimelineEntry {
 }
 
 struct HighlightsProvider: TimelineProvider {
+    let kind: String
+
     func placeholder(in context: Context) -> HighlightEntry {
         HighlightEntry(date: .now, quote: nil, count: 0)
     }
@@ -54,10 +56,8 @@ struct HighlightsProvider: TimelineProvider {
             let cover = await Self.coverData(for: pick)
             // Refreshes once a day, at the next local midnight. The refresh button still reloads on demand.
             let next = Self.nextMidnight()
-            // Same refresh flash as the other widgets: read the tap flag without clearing it,
-            // so ABS and Plex keep their own flash.
-            let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
-            if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
+            // Same refresh flash as the other widgets: once per tap for this widget kind.
+            if RefreshPulse.shouldFlash(kind: kind) {
                 let dim = HighlightEntry(date: .now, quote: pick, count: quotes.count, coverData: cover, pulsing: true)
                 let normal = HighlightEntry(date: .now.addingTimeInterval(4.0), quote: pick, count: quotes.count, coverData: cover)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
@@ -213,7 +213,7 @@ struct HighlightsLayoutWidget: Widget {
     let kind = "HighlightsLayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: HighlightsProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: HighlightsProvider(kind: kind)) { entry in
             // The whole widget is one Link (tap opens the book's notes and quotes in Hardcover).
             // The refresh button inside it stays its own control. No link without a book slug.
             Group {

@@ -254,6 +254,8 @@ struct FeedEntry: TimelineEntry {
 }
 
 struct FeedProvider: TimelineProvider {
+    let kind: String
+
     func placeholder(in context: Context) -> FeedEntry {
         FeedEntry(date: .now, feed: nil, images: [:])
     }
@@ -266,11 +268,9 @@ struct FeedProvider: TimelineProvider {
         Task {
             let loaded = await FeedLoader.load()
             let next = Date.now.addingTimeInterval(15 * 60)
-            // A refresh tap sets this flag (see RefreshWidgetsIntent). Show a dimmed
-            // frame, then the normal one, so the system animates the flash.
-            let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
-            UserDefaults.standard.removeObject(forKey: RefreshPulse.key)
-            if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
+            // A refresh tap sets the flag (see RefreshWidgetsIntent). Show a dimmed
+            // frame, then the normal one. Each widget kind flashes once per tap.
+            if RefreshPulse.shouldFlash(kind: kind) {
                 let dim = FeedEntry(date: .now, feed: loaded.feed, images: loaded.images, pulsing: true)
                 let normal = FeedEntry(date: .now.addingTimeInterval(4.0), feed: loaded.feed, images: loaded.images)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
@@ -285,4 +285,15 @@ struct FeedProvider: TimelineProvider {
 
 enum RefreshPulse {
     static let key = "refreshPulseAt"
+
+    /// True once per refresh tap for each widget kind. Timeline builds after the first one
+    /// for the same tap return the normal frame, so the flash cannot repeat.
+    static func shouldFlash(kind: String) -> Bool {
+        let tapped = UserDefaults.standard.double(forKey: key)
+        guard tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 else { return false }
+        let seenKey = "refreshPulseSeen.\(kind)"
+        guard UserDefaults.standard.double(forKey: seenKey) != tapped else { return false }
+        UserDefaults.standard.set(tapped, forKey: seenKey)
+        return true
+    }
 }

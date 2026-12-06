@@ -112,7 +112,7 @@ struct BeszelLayoutWidget: Widget {
     let kind = "BeszelLayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: FeedProvider(kind: kind)) { entry in
             // Tap opens the Beszel system page inside Homepage.
             Group {
                 if let url = BeszelPal.pageURL {

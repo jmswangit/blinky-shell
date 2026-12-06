@@ -40,6 +40,8 @@ struct HardcoverReadingEntry: TimelineEntry {
 }
 
 struct HardcoverReadingProvider: TimelineProvider {
+    let kind: String
+
     func placeholder(in context: Context) -> HardcoverReadingEntry {
         HardcoverReadingEntry(date: .now, feed: nil)
     }
@@ -78,9 +80,8 @@ struct HardcoverReadingProvider: TimelineProvider {
             }
             // The server refreshes hourly; the widget checks again in an hour.
             let next = Date.now.addingTimeInterval(60 * 60)
-            // Same refresh flash as the other widgets: read the tap flag without clearing it.
-            let tapped = UserDefaults.standard.double(forKey: RefreshPulse.key)
-            if tapped > 0, Date.now.timeIntervalSince1970 - tapped < 60 {
+            // Same refresh flash as the other widgets: once per tap for this widget kind.
+            if RefreshPulse.shouldFlash(kind: kind) {
                 let dim = HardcoverReadingEntry(date: .now, feed: hardcover, covers: covers, pulsing: true)
                 let normal = HardcoverReadingEntry(date: .now.addingTimeInterval(4.0), feed: hardcover, covers: covers)
                 completion(Timeline(entries: [dim, normal], policy: .after(next)))
@@ -202,7 +203,7 @@ struct HardcoverReadingLayoutWidget: Widget {
     let kind = "HardcoverReadingLayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: HardcoverReadingProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: HardcoverReadingProvider(kind: kind)) { entry in
             // Tap opens the Hardcover page inside Homepage's handoff.
             Group {
                 if let url = HardcoverReadPal.tapURL {
@@ -227,7 +228,7 @@ struct HardcoverReading2LayoutWidget: Widget {
     let kind = "HardcoverReading2LayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: HardcoverReadingProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: HardcoverReadingProvider(kind: kind)) { entry in
             Group {
                 if let url = HardcoverReadPal.tapURL {
                     Link(destination: url) { SpecHardcoverReadingView(entry: entry).padding(14) }

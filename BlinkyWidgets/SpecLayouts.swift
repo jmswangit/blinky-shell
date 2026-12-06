@@ -567,7 +567,7 @@ struct ABSLayoutWidget: Widget {
     let kind = "ABSLayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: FeedProvider(kind: kind)) { entry in
             // Tap opens the Audiobookshelf page inside Homepage.
             Group {
                 if let url = specPageURL("http://blinky-ubuntu:13378/") {
@@ -590,7 +590,7 @@ struct PlexLayoutWidget: Widget {
     let kind = "PlexLayoutWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: FeedProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: FeedProvider(kind: kind)) { entry in
             // Tap opens the Plex page inside Homepage.
             Group {
                 if let url = specPageURL("http://blinky-ubuntu:32400/") {

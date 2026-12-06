@@ -6,8 +6,8 @@ import WidgetKit
 
 enum VPal {
     static let abs = Color(hex: "8f9bff")
-    static let plex = Color(hex: "e5a00d")
-    static let plexRecent = Color(hex: "cc7b19")
+    static let plex = Color(hex: "d4d4d8")
+    static let plexRecent = Color(hex: "d4d4d8")
     static let track = Color.white.opacity(0.14)
     static let sub = Color.white.opacity(0.65)
     static let faint = Color.white.opacity(0.42)

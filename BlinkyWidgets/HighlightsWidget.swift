@@ -7,8 +7,8 @@ import WidgetKit
 // Large: 24 pt sides, 30 pt top and bottom (SpecMetrics.insets). Small and medium: 14 pt margins.
 
 enum HighlightsPal {
-    static let accent = Color(hex: "e8c872")
-    static let background = LinearGradient(colors: [Color(hex: "2b2a22"), Color(hex: "14130f")],
+    static let accent = Color(hex: "d4d4d8")
+    static let background = LinearGradient(colors: [Color(hex: "2a2a2e"), Color(hex: "121214")],
                                            startPoint: .top, endPoint: .bottom)
 }
 

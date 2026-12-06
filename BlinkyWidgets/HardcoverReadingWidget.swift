@@ -2,12 +2,12 @@ import SwiftUI
 import WidgetKit
 
 // Hardcover reading widget: yearly goal progress and up to three books in progress.
-// Same frame as the Highlights widget (systemLarge, 24 pt sides, 30 pt top and bottom).
+// Same size and margins as the Highlights widget (systemMedium, 14 pt on every side).
 // Tap opens the Hardcover page through Homepage's handoff (homepage://highlight?url=...).
 
 enum HardcoverReadPal {
-    static let accent = Color(hex: "f5b041")
-    static let background = LinearGradient(colors: [Color(hex: "2a2014"), Color(hex: "120e08")],
+    static let accent = Color(hex: "d4d4d8")
+    static let background = LinearGradient(colors: [Color(hex: "2a2a2e"), Color(hex: "121214")],
                                            startPoint: .top, endPoint: .bottom)
     static let tapURL = hardcoverReadingHandoff("hardcover://https://hardcover.app")
 }
@@ -49,7 +49,7 @@ struct HardcoverReadingProvider: TimelineProvider {
             let loaded = await FeedLoader.load()
             let hardcover = loaded.feed?.hardcover
             var covers: [Data?] = []
-            for book in (hardcover?.reading ?? []).prefix(3) {
+            for book in (hardcover?.reading ?? []).prefix(1) {
                 covers.append(await hardcoverCoverData(book.coverUrl))
             }
             // The server refreshes hourly; the widget checks again in an hour.
@@ -71,7 +71,7 @@ struct HardcoverReadingProvider: TimelineProvider {
 struct SpecHardcoverReadingView: View {
     let entry: HardcoverReadingEntry
 
-    private var books: [HardcoverBook] { Array((entry.feed?.reading ?? []).prefix(3)) }
+    private var books: [HardcoverBook] { Array((entry.feed?.reading ?? []).prefix(1)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -95,7 +95,7 @@ struct SpecHardcoverReadingView: View {
             let fraction = min(1, max(0, Double(progress) / Double(target)))
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(goal.year.map { "\($0) reading goal" } ?? "Reading goal")
+                    Text(goal.year.map { String($0) + " reading goal" } ?? "Reading goal")
                         .font(.system(size: 11, weight: .medium, design: .rounded))
                         .foregroundStyle(VPal.sub)
                     Spacer(minLength: 4)
@@ -177,16 +177,16 @@ struct HardcoverReadingLayoutWidget: Widget {
             // Tap opens the Hardcover page inside Homepage's handoff.
             Group {
                 if let url = HardcoverReadPal.tapURL {
-                    Link(destination: url) { SpecHardcoverReadingView(entry: entry).padding(SpecMetrics.insets) }
+                    Link(destination: url) { SpecHardcoverReadingView(entry: entry).padding(14) }
                 } else {
-                    SpecHardcoverReadingView(entry: entry).padding(SpecMetrics.insets)
+                    SpecHardcoverReadingView(entry: entry).padding(14)
                 }
             }
             .containerBackground(HardcoverReadPal.background, for: .widget)
         }
         .configurationDisplayName("Hardcover Reading")
         .description("Your yearly reading goal and books in progress.")
-        .supportedFamilies([.systemLarge])
+        .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
 }

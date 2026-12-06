@@ -467,12 +467,17 @@ struct SpecPlexView: View {
             SpecArt(image: remoteImage(group.poster, in: entry.images),
                     width: 43, height: 64, radius: 6,
                     badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
-            Text(group.episodeText)
-                .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(VPal.plex)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(width: 74, height: 22, alignment: .top)
+            // Sized to its content (1 or 2 lines) so the user name sits right under it.
+            // Movies have no episode text; the feed carries no release year, so the line is omitted.
+            if !group.episodeText.isEmpty {
+                Text(group.episodeText)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(VPal.plex)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 74)
+            }
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)

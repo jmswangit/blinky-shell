@@ -36,7 +36,7 @@ enum SpecText {
     static func footer(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "HH:mm"
+        formatter.dateFormat = "h:mm a"
         return "Updated \(formatter.string(from: date))"
     }
 
@@ -95,7 +95,7 @@ struct SpecHeader: View {
     }
 }
 
-/// "Updated HH:mm" footer, 14 pt tall, 2 pt below the rows (v16b).
+/// "Updated h:mm a" footer, 14 pt tall, 4 pt below the rows.
 struct SpecFooter: View {
     let date: Date
 
@@ -137,7 +137,7 @@ func leadingPercent(_ text: String) -> String {
 }
 
 /// Plex state icon beside the percentage: play triangle for Direct Play, CPU for Transcode.
-/// Bootstrap glyphs (react-icons 5.3.0), white, 14 pt. Progress text carries "• Direct Play" or "• Transcoding".
+/// Bootstrap glyphs (react-icons 5.3.0), white. Assets are 42 px (14 pt at 3x); drawn at 7 pt. Progress text carries "• Direct Play" or "• Transcoding".
 func plexStateIcon(_ progress: String?) -> UIImage? {
     guard let progress else { return nil }
     if progress.contains("Transcod") { return bundledImage("plex-state-transcode", "png") }

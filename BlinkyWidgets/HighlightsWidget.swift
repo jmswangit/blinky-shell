@@ -87,12 +87,11 @@ struct SpecHighlightsView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                 }
-                if let author = quote.author, !author.isEmpty {
-                    Text(author)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                }
+                // Author role only (the server filters); "Unknown Author" when the book has none.
+                Text((quote.author ?? "").isEmpty ? "Unknown Author" : quote.author ?? "")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)

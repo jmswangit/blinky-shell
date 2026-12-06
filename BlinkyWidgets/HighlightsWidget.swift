@@ -201,9 +201,18 @@ struct HighlightsLayoutWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HighlightsProvider()) { entry in
-            SpecHighlightsView(entry: entry)
-                .containerBackground(HighlightsPal.background, for: .widget)
-                .widgetURL(highlightsTapURL(entry))
+            // The whole widget is one Link (tap opens the book's notes and quotes in Hardcover).
+            // The refresh button inside it stays its own control. No link without a book slug.
+            Group {
+                if let url = highlightsTapURL(entry) {
+                    Link(destination: url) {
+                        SpecHighlightsView(entry: entry)
+                    }
+                } else {
+                    SpecHighlightsView(entry: entry)
+                }
+            }
+            .containerBackground(HighlightsPal.background, for: .widget)
         }
         .configurationDisplayName("Highlights")
         .description("A random quote from your Hardcover reading journal.")

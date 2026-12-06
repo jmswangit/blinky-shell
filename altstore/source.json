@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.47",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.47/BlinkyShell-unsigned.ipa",
+          "size": 1980797,
+          "minOSVersion": "17.0",
+          "sha256": "7647cb507096e9a7338137214b068ed08b67d6669ea89e8323ab0661969c571c",
+          "localizedDescription": "Homepage 1.1.47: Hardcover reading widget matches Highlights (medium); neutral palette across widgets, no orange or gold; year label."
+        },
+        {
           "version": "1.1.46",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.46/BlinkyShell-unsigned.ipa",

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.54",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.54/BlinkyShell-unsigned.ipa",
+          "size": 1990557,
+          "minOSVersion": "17.0",
+          "sha256": "781cb04c730c535df91ae9132e8b27d5e0952b5d19af29ab56704032bf91c236",
+          "localizedDescription": "Homepage 1.1.54: refresh flash once per tap instead of repeating."
+        },
+        {
           "version": "1.1.53",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.53/BlinkyShell-unsigned.ipa",

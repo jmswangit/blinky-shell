@@ -458,20 +458,21 @@ struct SpecPlexView: View {
                 plexRecentTile(group)
             }
         }
-        .frame(height: 92, alignment: .top)
+        .frame(height: 102, alignment: .top)
     }
 
-    /// v16e recents: no titles. Poster 43×64, episode line, user. 76 pt wide, 92 pt tall.
+    /// Recents: no titles. Poster 43×64, episode line (9 pt, up to two lines), user. 74 pt wide, 102 pt tall.
     private func plexRecentTile(_ group: PlexGroup) -> some View {
         VStack(alignment: .center, spacing: 2) {
             SpecArt(image: remoteImage(group.poster, in: entry.images),
                     width: 43, height: 64, radius: 6,
                     badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
             Text(group.episodeText)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 9, weight: .medium))
                 .foregroundStyle(VPal.plex)
-                .lineLimit(1)
-                .frame(width: 74, height: 12)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .frame(width: 74, height: 22, alignment: .top)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)

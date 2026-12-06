@@ -393,13 +393,13 @@ struct SpecPlexView: View {
         }
     }
 
-    /// Captions cost 27 pt under each poster (3 pt gap, two 12 pt lines). Viewers beyond 6 add a
+    /// v16g: one caption line under each poster (3 pt gap, 12 pt line). Viewers beyond 6 add a
     /// "+N more" line (14 pt) under the row.
     private var activeGrid: some View {
         let more = max(0, playing.count - 6)
         let g = plexGrid(min(playing.count, 6))
         let shown = Array(playing.prefix(6))
-        let blockHeight: CGFloat = g.h + 27 + (more > 0 ? 18 : 0)
+        let blockHeight: CGFloat = g.h + 15 + (more > 0 ? 18 : 0)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: SpecFrame.gap) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
@@ -418,36 +418,40 @@ struct SpecPlexView: View {
         .frame(height: blockHeight, alignment: .top)
     }
 
+    /// Active card (v16g): poster, then "name · pct% •" and the state icon. No title line.
+    /// The name shrinks first; the percent, bullet and icon never truncate.
     private func plexActiveCell(_ item: PlexItem, w: CGFloat, h: CGFloat) -> some View {
-        let ep = plexContext(item.subtitle)
-        let isEpisode = episodeNumbers(item.subtitle ?? "") != nil
-        return VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(item.posterPath, in: entry.images),
                     width: w, height: h, radius: 10)
-            VStack(alignment: .leading, spacing: 0) {
-                (Text(item.title).font(.system(size: 10, weight: .bold))
-                    + Text(isEpisode ? " · \(ep)" : "").font(.system(size: 10, weight: .medium)))
-                    .foregroundStyle(.white)
+            HStack(spacing: 0) {
+                Text(vName(item.user ?? ""))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
                     .lineLimit(1)
-                    .frame(width: w, height: 12, alignment: .leading)
-                HStack(spacing: 4) {
-                    Text("\(vName(item.user ?? "")) · \(leadingPercent(item.progress ?? ""))")
+                    .truncationMode(.tail)
+                Text(" · \(leadingPercent(item.progress ?? ""))")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(VPal.sub)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .layoutPriority(1)
+                if let icon = plexStateIcon(item.progress) {
+                    Text(" •")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(VPal.sub)
-                        .lineLimit(1)
-                    if let icon = plexStateIcon(item.progress) {
-                        Text("•")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(VPal.sub)
-                        Image(uiImage: icon)
-                            .renderingMode(.template)
-                            .resizable()
-                            .frame(width: 11, height: 11)
-                            .foregroundStyle(.white)
-                    }
+                        .fixedSize()
+                        .layoutPriority(1)
+                    Image(uiImage: icon)
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 11, height: 11)
+                        .foregroundStyle(.white)
+                        .padding(.leading, 4)
+                        .layoutPriority(1)
                 }
-                .frame(width: w, height: 12, alignment: .leading)
             }
+            .frame(width: w, height: 12, alignment: .leading)
         }
         .frame(width: w)
     }

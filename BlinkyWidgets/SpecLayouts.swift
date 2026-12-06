@@ -442,7 +442,7 @@ struct SpecPlexView: View {
                         Image(uiImage: icon)
                             .renderingMode(.template)
                             .resizable()
-                            .frame(width: 10.5, height: 10.5)
+                            .frame(width: 11, height: 11)
                             .foregroundStyle(.white)
                     }
                 }

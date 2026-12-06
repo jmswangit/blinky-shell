@@ -476,6 +476,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "2.9.0-duo.3",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/feather-duo/releases/download/v2.9.0-duo.3/Feather.ipa",
+          "size": 16426175,
+          "minOSVersion": "16.0",
+          "sha256": "9cde40106cecfb59c3d96fe54c00d142f2408f140186b79b5bca25ca212cd1c6",
+          "localizedDescription": "Feather Duo 2.9.0 (duo.3): Sign and Install button on Sources; full-width signed/imported Library on the inner display; bundle ID thewonderofyou.Feather."
+        },
+        {
           "version": "2.9.0-duo.2",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/feather-duo/releases/download/v2.9.0-duo.2/Feather.ipa",

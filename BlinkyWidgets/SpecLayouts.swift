@@ -2,17 +2,17 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// Layout spec v16c (applied from the v16b fit fix; Widget Designer spec not in Shared): one ABS widget and one Plex widget, systemLarge.
-// Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 20 pt bottom insets.
-// Vertical: top 26, header 20, gap 4, rows 296, gap 2, footer 14, bottom 20 = 382.
+// Layout spec v16c (widget-spec-v16c.md): one ABS widget and one Plex widget, systemLarge.
+// Canvas 364x382. Content box 332 wide after 16 pt side, 26 pt top, 18 pt bottom insets.
+// Vertical: top 26, header 20, gap 4, rows 290, gap 10, footer 14, bottom 18 = 382.
 
 enum SpecMetrics {
-    static let insets = EdgeInsets(top: 26, leading: 16, bottom: 20, trailing: 16)
-    static let rowsHeight: CGFloat = 296
+    static let insets = EdgeInsets(top: 26, leading: 16, bottom: 18, trailing: 16)
+    static let rowsHeight: CGFloat = 290
     static let rowGap: CGFloat = 6
     static let sectionGap: CGFloat = 4
     static let headerHeight: CGFloat = 20
-    static let footerGap: CGFloat = 2
+    static let footerGap: CGFloat = 10
     static let footerHeight: CGFloat = 14
     static let moreHeight: CGFloat = 14
     /// Pitch of a 34 pt recent row including its gap.
@@ -233,10 +233,10 @@ struct SpecABSView: View {
 
     // MARK: Nothing playing (v15): no mosaic. Every recent cover 80×80, rows of 3, newest first.
 
-    /// Max 9 covers (3 rows). Height: rows × 94 + (rows − 1) × 6. With 7 recents: 294.
+    /// v16c: 76 covers, tile 90. Max 9 covers (3 rows). Height: rows × 90 + (rows − 1) × 6. With 7 recents: 282.
     private var nothingGrid: some View {
         let rows = specChunks(Array(recents.prefix(9)), 3)
-        let height = CGFloat(rows.count) * 94 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
+        let height = CGFloat(rows.count) * 90 + CGFloat(max(0, rows.count - 1)) * SpecFrame.gap
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
@@ -249,28 +249,28 @@ struct SpecABSView: View {
         .frame(height: height, alignment: .top)
     }
 
-    /// 80×80 cover, radius 6, time badge, caption "user · pct%" 2 pt below. 94 pt tall.
+    /// 76×76 cover (v16c), radius 6, time badge, caption "user · pct%" 2 pt below. 90 pt tall.
     private func absNothingTile(_ item: RecentItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SpecArt(image: remoteImage(item.coverPath, in: entry.images),
-                    width: 80, height: 80, radius: 6,
+                    width: 76, height: 76, radius: 6,
                     badge: specAgoMs(item.updatedAt)?.replacingOccurrences(of: " ago", with: ""))
             Text("\(vName(item.user)) · \(SpecText.percent(item.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 80, height: 12, alignment: .leading)
+                .frame(width: 76, height: 12, alignment: .leading)
                 .padding(.top, 2)
         }
-        .frame(width: 80)
+        .frame(width: 76)
     }
 
     // MARK: Active (option B, unchanged)
 
-    /// 86 pt covers (v16c), 3 per row, wrapping to a second row. One row is 101 pt; two rows are 208 pt. At most 6.
+    /// 80 pt covers (v16c), 3 per row, wrapping to a second row. One row is 95 pt; two rows are 196 pt. At most 6.
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
-        let blockHeight: CGFloat = rows.count > 1 ? 208 : 101
+        let blockHeight: CGFloat = rows.count > 1 ? 196 : 95
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
@@ -286,14 +286,14 @@ struct SpecABSView: View {
     private func absCover(_ book: ReadingItem) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(book.coverPath, in: entry.images),
-                    width: 86, height: 86, radius: 10, badge: specActiveBadge(book.lastUpdate))
+                    width: 80, height: 80, radius: 10, badge: specActiveBadge(book.lastUpdate))
             Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 86, height: 12, alignment: .leading)
+                .frame(width: 80, height: 12, alignment: .leading)
         }
-        .frame(width: 86)
+        .frame(width: 80)
     }
 
     /// Recents with active listeners: 2 rows of 4 when fewer than 4 are active, otherwise 1 row.
@@ -374,15 +374,15 @@ struct SpecPlexView: View {
     /// Returns columns, rows, poster width and height. Minimum poster 46 pt; 12 viewers is the cap.
     private func plexGrid(_ count: Int) -> (cols: Int, rows: Int, w: CGFloat, h: CGFloat) {
         switch count {
-        case 0, 1: return (1, 1, 106, 159)
-        case 2: return (2, 1, 106, 159)
-        case 3: return (3, 1, 104, 156)
+        case 0, 1: return (1, 1, 96, 144)
+        case 2: return (2, 1, 96, 144)
+        case 3: return (3, 1, 96, 144)
         case 4: return (4, 1, 78, 117)
         case 5: return (5, 1, 61, 92)
         case 6: return (6, 1, 50, 75)
-        case 7, 8: return (4, 2, 42, 63)
-        case 9, 10: return (5, 2, 42, 63)
-        default: return (6, 2, 42, 63)
+        case 7, 8: return (4, 2, 38, 57)
+        case 9, 10: return (5, 2, 38, 57)
+        default: return (6, 2, 38, 57)
         }
     }
 
@@ -462,12 +462,12 @@ struct SpecPlexView: View {
 
     // MARK: Nothing playing (v15): no mosaic. Every recent poster 58×87, rows of 3, newest first.
 
-    /// Option A (v16c): 4 across, 70×105 posters, gap 10, 8 shown in 2 rows.
+    /// v16c nothing-playing: 4 across, 64×96 posters, gap 10, 8 shown in 2 rows.
     /// Each tile is 105 + 2 + 36 = 143 pt; two rows with an 8 pt gap = 294 of 296 pt. Row width 310.
     private var nothingGrid: some View {
         let rows = specChunks(Array(groups.prefix(8)), 4)
         let rowGap: CGFloat = 8
-        let tileHeight: CGFloat = 105 + 2 + 36
+        let tileHeight: CGFloat = 96 + 2 + 36
         let height = CGFloat(rows.count) * tileHeight + CGFloat(max(0, rows.count - 1)) * rowGap
         return VStack(alignment: .leading, spacing: rowGap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -481,31 +481,31 @@ struct SpecPlexView: View {
         .frame(height: height, alignment: .top)
     }
 
-    /// 70×105 (2:3) poster, radius 6, time badge, three caption lines 2 pt below
+    /// 64×96 (2:3) poster, radius 6, time badge, three caption lines 2 pt below
     /// (title 10 pt bold, episode 9 pt, user 10 pt; 12 pt lines = 36 pt block).
     private func plexNothingTile(_ group: PlexGroup) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SpecArt(image: remoteImage(group.poster, in: entry.images),
-                    width: 70, height: 105, radius: 6,
+                    width: 64, height: 96, radius: 6,
                     badge: group.ago?.replacingOccurrences(of: " ago", with: ""))
             Text(group.title)
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 70, height: 12, alignment: .leading)
+                .frame(width: 64, height: 12, alignment: .leading)
                 .padding(.top, 2)
             Text(group.episodeText)
                 .font(.system(size: 9, weight: .medium))
                 .foregroundStyle(VPal.plex)
                 .lineLimit(1)
-                .frame(width: 70, height: 12, alignment: .leading)
+                .frame(width: 64, height: 12, alignment: .leading)
             Text(group.user)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 70, height: 12, alignment: .leading)
+                .frame(width: 64, height: 12, alignment: .leading)
         }
-        .frame(width: 70)
+        .frame(width: 64)
     }
 }
 

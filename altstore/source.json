@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.50",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.50/BlinkyShell-unsigned.ipa",
+          "size": 1986045,
+          "minOSVersion": "17.0",
+          "sha256": "5c9742138369e5bd9f4e49f4e4ada7ebe85649acf643854bb9d8e93f583e2053",
+          "localizedDescription": "Homepage 1.1.50: Hardcover widgets never stall; cached or waiting fallback after 12 s."
+        },
+        {
           "version": "1.1.49",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.49/BlinkyShell-unsigned.ipa",

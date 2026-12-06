@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.39",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.39/BlinkyShell-unsigned.ipa",
+          "size": 1912956,
+          "minOSVersion": "17.0",
+          "sha256": "cd8094448a396bd13083bedaaf17545bf79b6b14bebd77be092ace5757d620df",
+          "localizedDescription": "Highlights: tapping the widget opens the quote's book in the Hardcover app. Quote shows up to 6 lines; title fits in medium and large. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.38",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.38/BlinkyShell-unsigned.ipa",

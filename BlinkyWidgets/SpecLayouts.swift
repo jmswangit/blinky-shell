@@ -272,12 +272,14 @@ struct SpecABSView: View {
     /// 80 pt covers (v16c), 3 per row, wrapping to a second row. One row is 95 pt; two rows are 196 pt. At most 6.
     private var coverGrid: some View {
         let rows = specChunks(Array(reading.prefix(6)), 3)
-        let blockHeight: CGFloat = rows.count > 1 ? 188 : 91
+        // v16d: 96 pt covers for 1–3 listeners, 76 pt for 4–6.
+        let side: CGFloat = reading.count <= 3 ? 96 : 76
+        let blockHeight: CGFloat = rows.count > 1 ? 2 * (side + 15) + 6 : side + 15
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: SpecFrame.gap) {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, book in
-                        absCover(book)
+                        absCover(book, side: side)
                     }
                 }
             }
@@ -285,22 +287,23 @@ struct SpecABSView: View {
         .frame(height: blockHeight, alignment: .top)
     }
 
-    private func absCover(_ book: ReadingItem) -> some View {
+    private func absCover(_ book: ReadingItem, side: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(book.coverPath, in: entry.images),
-                    width: 76, height: 76, radius: 10, badge: specActiveBadge(book.lastUpdate))
+                    width: side, height: side, radius: 10, badge: specActiveBadge(book.lastUpdate))
             Text("\(vName(book.user)) · \(SpecText.percent(book.progress))")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(VPal.sub)
                 .lineLimit(1)
-                .frame(width: 76, height: 12, alignment: .leading)
+                .frame(width: side, height: 12, alignment: .leading)
         }
-        .frame(width: 76)
+        .frame(width: side)
     }
 
     /// Recents with active listeners: 2 rows of 4 when fewer than 4 are active, otherwise 1 row.
     private var recentRows: some View {
-        let rowCount = (1...3).contains(reading.count) ? 2 : 1
+        // v16d: one row of 4 for every count; two rows (8) no longer fit beside 96 pt covers.
+        let rowCount = 1
         let rows = specChunks(Array(recents.prefix(4 * rowCount)), 4)
         return VStack(alignment: .leading, spacing: SpecFrame.gap) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in

@@ -57,10 +57,10 @@ struct SpecRefresh: View {
                 .animation(.easeInOut(duration: 1.6), value: dimmed)
                 .frame(width: 20, height: 20)
                 .background(Circle().fill(Color.white.opacity(0.1)))
-                // 72 pt tap target centred on the 20 pt icon; the negative padding keeps the 20 pt layout footprint.
-                .padding(26)
+                // 96 pt tap target centred on the 20 pt icon; the negative padding keeps the 20 pt layout footprint.
+                .padding(38)
                 .contentShape(Rectangle())
-                .padding(-26)
+                .padding(-38)
         }
         .buttonStyle(.plain)
     }

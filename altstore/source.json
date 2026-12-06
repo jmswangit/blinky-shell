@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.25",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.25/BlinkyShell-unsigned.ipa",
+          "size": 1959518,
+          "minOSVersion": "17.0",
+          "sha256": "587c7922e265621b31e71eb33fceab645685890427ee95672c16ca5ea92de9f1",
+          "localizedDescription": "WidgetKit rebuild: v16b clipping fit fixes (16 pt top and side insets), 3-minute active badge on ABS, 8 ABS recents, 6-listener cap."
+        },
+        {
           "version": "1.1.24",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.24/BlinkyShell-unsigned.ipa",

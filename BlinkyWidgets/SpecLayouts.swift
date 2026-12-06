@@ -417,7 +417,8 @@ struct SpecPlexView: View {
         let more = max(0, playing.count - 6)
         let g = plexGrid(min(playing.count, 6))
         let shown = Array(playing.prefix(6))
-        let blockHeight: CGFloat = g.h + 15 + (more > 0 ? 18 : 0)
+        // Poster, name line (3 + 12) and episode line (3 + 12).
+        let blockHeight: CGFloat = g.h + 30 + (more > 0 ? 18 : 0)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: SpecFrame.gap) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
@@ -437,7 +438,8 @@ struct SpecPlexView: View {
     }
 
     /// Active card (v16g): poster with the percent as a badge (bottom-right, like the time badge),
-    /// then "name • [icon]" under it. The name shrinks; nothing else truncates.
+    /// then "name • [icon]" under it, then the season and episode ("S1E2") under that.
+    /// The name shrinks; nothing else truncates.
     private func plexActiveCell(_ item: PlexItem, w: CGFloat, h: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SpecArt(image: remoteImage(item.posterPath, in: entry.images),
@@ -465,8 +467,21 @@ struct SpecPlexView: View {
                 }
             }
             .frame(width: w, height: 12, alignment: .center)
+            // nowPlaying has no season or episode fields, so the number comes from the subtitle
+            // ("Show - S1E2"). Movies have none, so the line is blank and the cards stay the same height.
+            Text(activeEpisodeLine(item.subtitle))
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(VPal.plex)
+                .lineLimit(1)
+                .frame(width: w, height: 12, alignment: .center)
         }
         .frame(width: w)
+    }
+
+    /// "S1E2" from an episode subtitle; "" for movies or no subtitle.
+    private func activeEpisodeLine(_ subtitle: String?) -> String {
+        guard let n = episodeNumbers(subtitle ?? "") else { return "" }
+        return episodeLabel(n)
     }
 
     /// Four recents in one row (v16b): 78 pt tiles, 43×64 posters, three caption lines. 102 pt tall.

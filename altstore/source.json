@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.45",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.45/BlinkyShell-unsigned.ipa",
+          "size": 1950552,
+          "minOSVersion": "17.0",
+          "sha256": "9af1a8bb0f1c3b4ad086d8fb965e27e76625f3b1d212375ea00597c00233e6b3",
+          "localizedDescription": "Beszel widget: rows spaced, an icon before each label, and a Last refreshed time. Highlights refreshes once a day. ABS and Plex unchanged."
+        },
+        {
           "version": "1.1.44",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.44/BlinkyShell-unsigned.ipa",

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.43",
+          "date": "2026-12-06",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.43/BlinkyShell-unsigned.ipa",
+          "size": 1921741,
+          "minOSVersion": "17.0",
+          "sha256": "b75f8342d38180627301a0412aba881c7ac5d589ab707953f7f91f9a496714e0",
+          "localizedDescription": "Audiobookshelf and Plex widget taps open their page in the main Homepage web view. ABS recent-tile percentages are never cut. Highlights tap opens Hardcover notes via Homepage. ABS recents exclude only the same user's current book."
+        },
+        {
           "version": "1.1.42",
           "date": "2026-12-06",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.42/BlinkyShell-unsigned.ipa",

@@ -23,6 +23,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.34",
+          "date": "2026-12-05",
+          "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.34/BlinkyShell-unsigned.ipa",
+          "size": 1877794,
+          "minOSVersion": "17.0",
+          "sha256": "89da4be6daebb85d4196bb93f60ee832008d6fff2085d3b818633cb2536edf48",
+          "localizedDescription": "Plex active cards: percent on the poster, name and icon below, no title. Plex recents: episode line 9 pt, wraps to two lines. ABS unchanged."
+        },
+        {
           "version": "1.1.33",
           "date": "2026-12-05",
           "downloadURL": "https://github.com/jmswangit/blinky-shell/releases/download/v1.1.33/BlinkyShell-unsigned.ipa",
